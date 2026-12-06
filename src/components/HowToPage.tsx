@@ -174,7 +174,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
               <button
                 type="button"
                 onClick={onRequestOnboarding}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#f7f5ef] px-5 py-3 text-xs sm:text-sm font-semibold text-[#0d2017] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-2 squircle-btn bg-[#f7f5ef] px-5 py-3 text-xs sm:text-sm font-semibold text-[#0d2017] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>Request guided setup</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -200,7 +200,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                     key={phase.id}
                     type="button"
                     onClick={() => setActivePhaseId(phase.id)}
-                    className={`w-full text-left rounded-xl px-4 py-3.5 border transition-colors cursor-pointer ${
+                    className={`w-full text-left squircle-inner px-4 py-3.5 border transition-colors cursor-pointer ${
                       selected
                         ? 'bg-[#0d2017] text-[#f7f5ef] border-[#0d2017]'
                         : 'bg-[#fcfbf7] text-[#13231a] border-[#13231a]/12 hover:bg-[#efeae0]'
@@ -226,7 +226,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
 
             {/* Right Active Phase Blueprint */}
             <div className="lg:col-span-8 space-y-6">
-              <div className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+              <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#466151] mb-3">
                   <span className="tabular-nums">PHASE {activePhase.step} OF 05</span>
                   <span>{activePhase.duration}</span>
@@ -240,7 +240,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                 </p>
 
                 {/* Prerequisites Checklist */}
-                <div className="mt-8 rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-5 sm:p-6">
+                <div className="mt-8 squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5 sm:p-6">
                   <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-3">
                     Required Components &amp; Inputs
                   </p>
@@ -262,7 +262,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                   {activePhase.slots.map((slot) => (
                     <div
                       key={slot.heading}
-                      className="rounded-xl border border-[#13231a]/12 bg-[#fcfbf7] p-5"
+                      className="squircle-inner border border-[#13231a]/12 bg-[#fcfbf7] p-5"
                     >
                       <p className="text-xs font-mono uppercase tracking-wider text-[#234e37] mb-2">
                         {slot.heading}
@@ -293,7 +293,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                           SETUP_PHASES[Number(activePhase.step)].id
                         )
                       }
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#13231a] px-4 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-2 squircle-btn bg-[#13231a] px-4 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>Next phase</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

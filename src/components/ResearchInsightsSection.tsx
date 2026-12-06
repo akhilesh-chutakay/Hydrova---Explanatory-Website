@@ -154,7 +154,7 @@ export function ResearchInsightsSection({
         key={pub.id}
         type="button"
         onClick={() => onSelectPublication(pub)}
-        className="inline-flex items-center gap-1.5 rounded-md border border-[#13231a]/15 bg-[#f7f5ef] px-3 py-1.5 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 squircle-btn border border-[#13231a]/15 bg-[#f7f5ef] px-3 py-1.5 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
       >
         <BookOpen className="w-3.5 h-3.5 text-[#234e37]" aria-hidden="true" />
         <span>
@@ -199,7 +199,7 @@ export function ResearchInsightsSection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.key)}
-                className={`rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`squircle-btn px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#13231a] text-[#f7f5ef]'
                     : 'bg-[#fcfbf7] border border-[#13231a]/12 text-[#35473c] hover:text-[#13231a]'
@@ -213,7 +213,7 @@ export function ResearchInsightsSection({
 
         {/* 1. NITROGEN CYCLE */}
         {activeTab === 'nitrogen' && (
-          <div className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7">
                 <h3 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
@@ -228,7 +228,7 @@ export function ResearchInsightsSection({
                 </p>
 
                 {/* Animated SVG Biological Nitrogen Pathway */}
-                <div className="mt-6 rounded-xl border border-[#13231a]/10 bg-[#0d2017] p-5 text-[#f7f5ef] overflow-x-auto">
+                <div className="mt-6 squircle-inner border border-[#13231a]/10 bg-[#0d2017] p-5 text-[#f7f5ef] overflow-x-auto">
                   <svg
                     viewBox="0 0 760 220"
                     className="w-full min-w-[580px] h-auto"
@@ -296,7 +296,7 @@ export function ResearchInsightsSection({
                     </path>
 
                     {/* Node 1: Fish Excretion */}
-                    <rect x="16" y="42" width="134" height="100" rx="12" fill="#163325" stroke="#5d7a67" />
+                    <rect x="16" y="42" width="134" height="100" rx="20" fill="#163325" stroke="#5d7a67" />
                     <text x="83" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
                       STAGE 01
                     </text>
@@ -308,7 +308,7 @@ export function ResearchInsightsSection({
                     </text>
 
                     {/* Node 2: Nitrosomonas */}
-                    <rect x="228" y="42" width="130" height="100" rx="12" fill="#163325" stroke="#5d7a67" />
+                    <rect x="228" y="42" width="130" height="100" rx="20" fill="#163325" stroke="#5d7a67" />
                     <text x="293" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
                       AOB BIOFILM
                     </text>
@@ -320,7 +320,7 @@ export function ResearchInsightsSection({
                     </text>
 
                     {/* Node 3: Nitrospira */}
-                    <rect x="436" y="42" width="130" height="100" rx="12" fill="#163325" stroke="#5d7a67" />
+                    <rect x="436" y="42" width="130" height="100" rx="20" fill="#163325" stroke="#5d7a67" />
                     <text x="501" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
                       NOB BIOFILM
                     </text>
@@ -332,7 +332,7 @@ export function ResearchInsightsSection({
                     </text>
 
                     {/* Node 4: Plant Uptake */}
-                    <rect x="628" y="42" width="118" height="100" rx="12" fill="#1b3d2d" stroke="#8fb59f" />
+                    <rect x="628" y="42" width="118" height="100" rx="20" fill="#1b3d2d" stroke="#8fb59f" />
                     <text x="687" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
                       RHIZOSPHERE
                     </text>
@@ -351,7 +351,7 @@ export function ResearchInsightsSection({
                 </div>
 
                 {/* Interactive Sliders */}
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-5">
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
                   <div>
                     <div className="flex justify-between text-xs font-medium text-[#13231a]">
                       <label htmlFor="ph-slider">System Water pH</label>
@@ -396,7 +396,7 @@ export function ResearchInsightsSection({
 
               {/* Right Readout & Takeaways */}
               <div className="lg:col-span-5 space-y-6">
-                <div className="rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-5 space-y-4">
+                <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5 space-y-4">
                   <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
                     Sensitivity Diagnostics (Educational Model)
                   </p>
@@ -455,7 +455,7 @@ export function ResearchInsightsSection({
 
         {/* 2. FISH & PLANT RELATIONSHIP */}
         {activeTab === 'symbiosis' && (
-          <div className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7">
                 <h3 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
@@ -469,11 +469,11 @@ export function ResearchInsightsSection({
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <div className="flex items-center gap-1 p-1 rounded-lg bg-[#efeae0]">
+                  <div className="flex items-center gap-1 p-1 squircle-inner bg-[#efeae0]">
                     <button
                       type="button"
                       onClick={() => setArchitecture('coupled')}
-                      className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 squircle-btn text-xs font-medium cursor-pointer transition-colors ${
                         architecture === 'coupled'
                           ? 'bg-[#fcfbf7] text-[#13231a]'
                           : 'text-[#4a5d52]'
@@ -484,7 +484,7 @@ export function ResearchInsightsSection({
                     <button
                       type="button"
                       onClick={() => setArchitecture('decoupled')}
-                      className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 squircle-btn text-xs font-medium cursor-pointer transition-colors ${
                         architecture === 'decoupled'
                           ? 'bg-[#fcfbf7] text-[#13231a]'
                           : 'text-[#4a5d52]'
@@ -494,11 +494,11 @@ export function ResearchInsightsSection({
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1 p-1 rounded-lg bg-[#efeae0]">
+                  <div className="flex items-center gap-1 p-1 squircle-inner bg-[#efeae0]">
                     <button
                       type="button"
                       onClick={() => setCropGuild('leafy')}
-                      className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 squircle-btn text-xs font-medium cursor-pointer transition-colors ${
                         cropGuild === 'leafy'
                           ? 'bg-[#fcfbf7] text-[#13231a]'
                           : 'text-[#4a5d52]'
@@ -509,7 +509,7 @@ export function ResearchInsightsSection({
                     <button
                       type="button"
                       onClick={() => setCropGuild('fruiting')}
-                      className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                      className={`px-3 py-1.5 squircle-btn text-xs font-medium cursor-pointer transition-colors ${
                         cropGuild === 'fruiting'
                           ? 'bg-[#fcfbf7] text-[#13231a]'
                           : 'text-[#4a5d52]'
@@ -522,7 +522,7 @@ export function ResearchInsightsSection({
 
                 {/* Comparison Matrix */}
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-5">
+                  <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
                     <p className="text-xs font-mono uppercase tracking-wider text-[#466151]">
                       Aquaculture Loop Regime
                     </p>
@@ -536,7 +536,7 @@ export function ResearchInsightsSection({
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-5">
+                  <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
                     <p className="text-xs font-mono uppercase tracking-wider text-[#466151]">
                       Hydroponic Crop Regime
                     </p>
@@ -553,7 +553,7 @@ export function ResearchInsightsSection({
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <div className="rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-5">
+                <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
                   <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
                     Stoichiometric Sizing Anchor
                   </p>
@@ -600,7 +600,7 @@ export function ResearchInsightsSection({
 
         {/* 3. WATER CIRCULATION 3D CUTAWAY */}
         {activeTab === 'water' && (
-          <div className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-8">
                 <WaterCutawayScene />
@@ -650,7 +650,7 @@ export function ResearchInsightsSection({
 
         {/* 4. ENERGY & LCA TRADE-OFFS */}
         {activeTab === 'energy' && (
-          <div className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7">
                 <h3 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
@@ -668,7 +668,7 @@ export function ResearchInsightsSection({
                       key={k}
                       type="button"
                       onClick={() => setClimateKey(k)}
-                      className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`squircle-btn px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                         climateKey === k
                           ? 'bg-[#13231a] text-[#f7f5ef]'
                           : 'bg-[#efeae0] text-[#35473c] hover:text-[#13231a]'
@@ -680,7 +680,7 @@ export function ResearchInsightsSection({
                 </div>
 
                 {/* SVG Proportional Burden Bar */}
-                <div className="mt-6 rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-5 space-y-4">
+                <div className="mt-6 squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5 space-y-4">
                   <p className="text-xs font-mono uppercase tracking-wider text-[#466151]">
                     Illustrative Environmental Burden Drivers ({currentClimate.reference})
                   </p>
@@ -711,7 +711,7 @@ export function ResearchInsightsSection({
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <div className="rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-5">
+                <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
                   <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
                     Scenario Analysis
                   </p>
@@ -756,7 +756,7 @@ export function ResearchInsightsSection({
 
         {/* 5. AI IN CLOSED-LOOP FARM MANAGEMENT */}
         {activeTab === 'ai-loop' && (
-          <div className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7">
                 <h3 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
@@ -776,7 +776,7 @@ export function ResearchInsightsSection({
                         key={node.id}
                         type="button"
                         onClick={() => setActiveAiNodeId(node.id)}
-                        className={`text-left rounded-xl p-3.5 border transition-colors cursor-pointer ${
+                        className={`text-left squircle-inner p-3.5 border transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#0d2017] text-[#f7f5ef] border-[#0d2017]'
                             : 'bg-[#f7f5ef] text-[#13231a] border-[#13231a]/12 hover:bg-[#efeae0]'
@@ -795,7 +795,7 @@ export function ResearchInsightsSection({
                   })}
                 </div>
 
-                <div className="mt-5 rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-6">
+                <div className="mt-5 squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-serif text-xl text-[#13231a]">
                       {currentAiNode.step}. {currentAiNode.title}

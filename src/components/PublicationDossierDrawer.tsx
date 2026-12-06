@@ -72,7 +72,7 @@ export function PublicationDossierDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-2xl h-full bg-[#fcfbf7] text-[#13231a] border-l border-[#13231a]/15 overflow-y-auto shadow-2xl flex flex-col">
+      <div className="relative w-full max-w-2xl h-full bg-[#fcfbf7] text-[#13231a] border-l border-[#13231a]/15 overflow-y-auto shadow-2xl flex flex-col sm:rounded-l-[36px] squircle">
         {/* Top Bar */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#13231a]/10 bg-[#fcfbf7] px-6 sm:px-8 py-4">
           <div className="text-xs font-mono text-[#466151] truncate">
@@ -82,7 +82,7 @@ export function PublicationDossierDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close publication dossier"
-            className="rounded-lg p-2 text-[#4a5d52] hover:bg-[#efeae0] hover:text-[#13231a] transition-colors cursor-pointer"
+            className="squircle-btn p-2 text-[#4a5d52] hover:bg-[#efeae0] hover:text-[#13231a] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -155,11 +155,11 @@ export function PublicationDossierDrawer({
               <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
                 Citation Export
               </h3>
-              <div className="flex items-center gap-1 rounded-lg bg-[#efeae0] p-1">
+              <div className="flex items-center gap-1 squircle-inner bg-[#efeae0] p-1">
                 <button
                   type="button"
                   onClick={() => setCitationFormat('bibtex')}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                  className={`squircle-btn px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                     citationFormat === 'bibtex'
                       ? 'bg-[#fcfbf7] text-[#13231a]'
                       : 'text-[#4a5d52]'
@@ -170,7 +170,7 @@ export function PublicationDossierDrawer({
                 <button
                   type="button"
                   onClick={() => setCitationFormat('apa')}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                  className={`squircle-btn px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                     citationFormat === 'apa'
                       ? 'bg-[#fcfbf7] text-[#13231a]'
                       : 'text-[#4a5d52]'
@@ -181,7 +181,7 @@ export function PublicationDossierDrawer({
               </div>
             </div>
 
-            <pre className="rounded-xl border border-[#13231a]/12 bg-[#f7f5ef] p-4 text-xs font-mono text-[#13231a] overflow-x-auto whitespace-pre-wrap leading-relaxed">
+            <pre className="squircle-inner border border-[#13231a]/12 bg-[#f7f5ef] p-4 text-xs font-mono text-[#13231a] overflow-x-auto whitespace-pre-wrap leading-relaxed">
               {citationText}
             </pre>
 
@@ -189,7 +189,7 @@ export function PublicationDossierDrawer({
               <button
                 type="button"
                 onClick={handleCopyCitation}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -207,7 +207,7 @@ export function PublicationDossierDrawer({
               <button
                 type="button"
                 onClick={handleDownloadBib}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Download .bib</span>
@@ -225,7 +225,7 @@ export function PublicationDossierDrawer({
             href={publication.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 squircle-btn bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0"
           >
             <span>Read original publication</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

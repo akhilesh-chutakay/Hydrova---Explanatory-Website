@@ -77,7 +77,7 @@ export function ResearchBenchmarksSection({
         </div>
 
         {/* Multi-Dimensional Filter Controls */}
-        <div className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-5 sm:p-6 space-y-4">
+        <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-5 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label
@@ -90,7 +90,7 @@ export function ResearchBenchmarksSection({
                 id="bench-cat"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as 'All metrics' | BenchmarkCategory)}
-                className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
               >
                 {CATEGORY_FILTERS.map((c) => (
                   <option key={c} value={c}>
@@ -111,7 +111,7 @@ export function ResearchBenchmarksSection({
                 id="bench-config"
                 value={config}
                 onChange={(e) => setConfig(e.target.value as SystemConfigFilter)}
-                className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
               >
                 {CONFIG_FILTERS.map((c) => (
                   <option key={c} value={c}>
@@ -132,7 +132,7 @@ export function ResearchBenchmarksSection({
                 id="bench-evidence"
                 value={evidence}
                 onChange={(e) => setEvidence(e.target.value as 'All evidence types' | EvidenceType)}
-                className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
               >
                 {EVIDENCE_FILTERS.map((ev) => (
                   <option key={ev} value={ev}>
@@ -146,7 +146,7 @@ export function ResearchBenchmarksSection({
 
         {/* Benchmark Cards & SVG Magnitude Bars */}
         {filtered.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-10 text-center">
+          <div className="mt-8 squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-10 text-center">
             <p className="font-serif text-xl text-[#13231a]">
               No benchmarks match this exact combination
             </p>
@@ -157,7 +157,7 @@ export function ResearchBenchmarksSection({
                 setConfig('All configurations');
                 setEvidence('All evidence types');
               }}
-              className="mt-4 rounded-lg bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] cursor-pointer"
+              className="mt-4 squircle-btn bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] cursor-pointer"
             >
               Reset benchmark filters
             </button>
@@ -174,7 +174,7 @@ export function ResearchBenchmarksSection({
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 flex flex-col justify-between"
+                  className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[#466151]">
@@ -255,7 +255,7 @@ export function ResearchBenchmarksSection({
         )}
 
         {/* Methodology & Limitations */}
-        <div className="mt-10 rounded-2xl border border-[#13231a]/12 bg-[#efeae0]/70 p-6 sm:p-8">
+        <div className="mt-10 squircle-card border border-[#13231a]/12 bg-[#efeae0]/70 p-6 sm:p-8">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-[#234e37] shrink-0 mt-0.5" aria-hidden="true" />
             <div>

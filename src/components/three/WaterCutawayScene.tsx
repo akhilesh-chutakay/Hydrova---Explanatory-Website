@@ -364,7 +364,7 @@ export function WaterCutawayScene() {
   const currentStage = STAGE_DETAILS[activeStage];
 
   return (
-    <div className="rounded-2xl border border-[#13231a]/12 bg-[#0f241a] overflow-hidden">
+    <div className="squircle-card border border-[#13231a]/12 bg-[#0f241a] overflow-hidden">
       <div className="relative h-[380px] sm:h-[420px] w-full">
         <div
           ref={mountRef}
@@ -372,7 +372,7 @@ export function WaterCutawayScene() {
           aria-label="Interactive 3D cutaway of water circulation and filtration boundaries"
         />
         <div className="pointer-events-none absolute top-4 left-4 right-4 flex justify-between items-start gap-4">
-          <div className="rounded-lg border border-[#a5bcae]/25 bg-[#0a1a12]/95 px-3.5 py-2 max-w-md">
+          <div className="squircle-inner border border-[#a5bcae]/25 bg-[#0a1a12]/95 px-3.5 py-2 max-w-md">
             <p className="text-xs font-semibold text-[#f7f5ef]">{currentStage.label}</p>
             <p className="text-xs text-[#b7cbc0] mt-0.5 leading-relaxed">
               {currentStage.boundaryNote}
@@ -393,7 +393,7 @@ export function WaterCutawayScene() {
               key={key}
               type="button"
               onClick={() => handleStageSelect(key)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`squircle-btn px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
                   ? 'bg-[#f7f5ef] text-[#0d2017]'
                   : 'bg-[#142d21] text-[#b4c7bc] hover:text-[#f7f5ef]'

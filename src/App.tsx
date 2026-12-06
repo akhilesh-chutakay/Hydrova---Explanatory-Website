@@ -71,27 +71,32 @@ function sampleSurfaceIsDark(
   const rect = el.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
 
-  const y = rect.top + rect.height * 0.5;
   const xs = [
     rect.left + rect.width * 0.25,
     rect.left + rect.width * 0.5,
     rect.left + rect.width * 0.75,
   ];
+  const ys = [
+    rect.top + rect.height * 0.35,
+    rect.top + rect.height * 0.65,
+  ];
 
   let darkVotes = 0;
   let totalVotes = 0;
 
-  for (const x of xs) {
-    const stack = document.elementsFromPoint(x, y);
-    for (const node of stack) {
-      if (headerEl && headerEl.contains(node)) continue;
-      const surface = (node as HTMLElement).closest?.('[data-nav-surface]');
-      if (surface) {
-        const val = surface.getAttribute('data-nav-surface');
-        if (val === 'dark' || val === 'light') {
-          totalVotes++;
-          if (val === 'dark') darkVotes++;
-          break;
+  for (const y of ys) {
+    for (const x of xs) {
+      const stack = document.elementsFromPoint(x, y);
+      for (const node of stack) {
+        if (headerEl && headerEl.contains(node)) continue;
+        const surface = (node as HTMLElement).closest?.('[data-nav-surface]');
+        if (surface) {
+          const val = surface.getAttribute('data-nav-surface');
+          if (val === 'dark' || val === 'light') {
+            totalVotes++;
+            if (val === 'dark') darkVotes++;
+            break;
+          }
         }
       }
     }
@@ -274,9 +279,13 @@ export default function App() {
         setIsOverLightSurface(darkCount < validCount / 2);
       }
 
-      // Sample surface right under bottom-left corner dock (46px from left, 46px from bottom)
+      // Sample surface right under bottom-left corner dock trigger using its real bounding rect
       if (typeof document !== 'undefined') {
-        const dockStack = document.elementsFromPoint(46, window.innerHeight - 46);
+        const dockTrigger = document.querySelector<HTMLElement>('[data-vibe-dock] button:last-of-type');
+        const dockRect = dockTrigger?.getBoundingClientRect();
+        const sampleX = dockRect ? dockRect.left + dockRect.width * 0.5 : 46;
+        const sampleY = dockRect ? dockRect.top + dockRect.height * 0.5 : window.innerHeight - 42;
+        const dockStack = document.elementsFromPoint(sampleX, sampleY);
         for (const node of dockStack) {
           if ((node as HTMLElement).closest?.('[data-vibe-dock]')) continue;
           const surface = (node as HTMLElement).closest?.('[data-nav-surface]');
@@ -322,11 +331,13 @@ export default function App() {
     const settleTimer = window.setTimeout(sampleAdaptiveSurfaces, 80);
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    window.addEventListener('hydrova-layout-moved', schedule);
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.clearTimeout(settleTimer);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
+      window.removeEventListener('hydrova-layout-moved', schedule);
     };
   }, [activePage, activeHorizontalPanel, lang, vibe]);
 
@@ -435,104 +446,106 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f7f5ef] text-[#13231a] flex flex-col">
-      {/* Curved Floating Liquid Glass Tab Bar (Subtle Greenery & Blue Water Refraction + Per-Item Adaptable Contrast) */}
-      <header className="fixed top-3 inset-x-4 sm:inset-x-8 max-w-6xl mx-auto z-50 pointer-events-none">
-        <div
-          ref={headerPillRef}
-          className={`relative pointer-events-auto h-14 px-5 sm:px-6 rounded-2xl overflow-hidden flex items-center justify-between gap-6 transition-all duration-300 ${
-            isOverLightSurface ? 'liquid-glass-light' : 'liquid-glass-dark'
-          }`}
-        >
-          {/* Subtle Slow-Moving Greenery & Blue Water Light Refraction Layer */}
+      {/* Curved Floating Liquid Glass Tab Bar aligned on unified max-w-7xl grid */}
+      <header className="fixed top-4 inset-x-0 z-50 pointer-events-none">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10">
           <div
-            className="pointer-events-none absolute -inset-4 nav-water-refraction"
-            aria-hidden="true"
-          />
-
-          <button
-            ref={brandRef}
-            type="button"
-            onClick={() => navigateTo('home', 'top')}
-            className={`relative font-serif text-xl tracking-tight whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
-              navItemDark.brand ? 'text-[#f7f5ef]' : 'text-[#13231a]'
+            ref={headerPillRef}
+            className={`relative pointer-events-auto h-14 px-5 sm:px-6 squircle-bar overflow-hidden flex items-center justify-between gap-6 transition-all duration-300 ${
+              isOverLightSurface ? 'liquid-glass-light' : 'liquid-glass-dark'
             }`}
           >
-            Hydrova
-          </button>
+            {/* Subtle Slow-Moving Greenery & Blue Water Light Refraction Layer */}
+            <div
+              className="pointer-events-none absolute -inset-4 nav-water-refraction"
+              aria-hidden="true"
+            />
 
-          <nav
-            className="relative flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium overflow-x-auto"
-            aria-label="Primary navigation"
-          >
             <button
-              ref={overviewRef}
+              ref={brandRef}
               type="button"
               onClick={() => navigateTo('home', 'top')}
-              aria-current={activePage === 'home' ? 'page' : undefined}
-              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
-                navItemDark.overview ? 'text-[#f7f5ef]' : 'text-[#13231a]'
-              } ${
-                activePage === 'home'
-                  ? navItemDark.overview
-                    ? 'underline decoration-[#9ec7b4]'
-                    : 'underline decoration-[#234e37]'
-                  : 'opacity-90 hover:opacity-100 hover:underline'
+              className={`relative font-serif text-xl tracking-tight whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer ${
+                navItemDark.brand ? 'text-[#f7f5ef]' : 'text-[#13231a]'
               }`}
             >
-              {copy.nav.overview}
+              Hydrova
             </button>
-            <button
-              ref={automationRef}
-              type="button"
-              onClick={() => navigateTo('home', 'automation')}
-              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4 opacity-90 hover:opacity-100 ${
-                navItemDark.automation ? 'text-[#f7f5ef]' : 'text-[#13231a]'
-              }`}
-            >
-              {copy.nav.whatItRuns}
-            </button>
-            <button
-              ref={pricingRef}
-              type="button"
-              onClick={() => navigateTo('home', 'pricing')}
-              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4 opacity-90 hover:opacity-100 ${
-                navItemDark.pricing ? 'text-[#f7f5ef]' : 'text-[#13231a]'
-              }`}
-            >
-              {copy.nav.pricing}
-            </button>
-            <button
-              ref={howToRef}
-              type="button"
-              onClick={() => navigateTo('how-to')}
-              aria-current={activePage === 'how-to' ? 'page' : undefined}
-              className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
-                navItemDark.howto ? 'text-[#f7f5ef]' : 'text-[#13231a]'
-              } ${
-                activePage === 'how-to'
-                  ? navItemDark.howto
-                    ? 'underline decoration-[#9ec7b4]'
-                    : 'underline decoration-[#234e37]'
-                  : 'opacity-90 hover:opacity-100 hover:underline'
-              }`}
-            >
-              {copy.nav.howTo}
-            </button>
-          </nav>
 
-          <div className="relative shrink-0">
-            <button
-              ref={ctaRef}
-              type="button"
-              onClick={() => openInquiryDrawer('Farm AI Deployment & Onboarding')}
-              className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
-                navItemDark.cta
-                  ? 'bg-[#f7f5ef] text-[#0d2017] hover:bg-[#efeae0]'
-                  : 'bg-[#13231a] text-[#f7f5ef] hover:bg-[#234e37]'
-              }`}
+            <nav
+              className="relative flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium overflow-x-auto"
+              aria-label="Primary navigation"
             >
-              {copy.nav.deployCta}
-            </button>
+              <button
+                ref={overviewRef}
+                type="button"
+                onClick={() => navigateTo('home', 'top')}
+                aria-current={activePage === 'home' ? 'page' : undefined}
+                className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
+                  navItemDark.overview ? 'text-[#f7f5ef]' : 'text-[#13231a]'
+                } ${
+                  activePage === 'home'
+                    ? navItemDark.overview
+                      ? 'underline decoration-[#9ec7b4]'
+                      : 'underline decoration-[#234e37]'
+                    : 'opacity-90 hover:opacity-100 hover:underline'
+                }`}
+              >
+                {copy.nav.overview}
+              </button>
+              <button
+                ref={automationRef}
+                type="button"
+                onClick={() => navigateTo('home', 'automation')}
+                className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4 opacity-90 hover:opacity-100 ${
+                  navItemDark.automation ? 'text-[#f7f5ef]' : 'text-[#13231a]'
+                }`}
+              >
+                {copy.nav.whatItRuns}
+              </button>
+              <button
+                ref={pricingRef}
+                type="button"
+                onClick={() => navigateTo('home', 'pricing')}
+                className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4 opacity-90 hover:opacity-100 ${
+                  navItemDark.pricing ? 'text-[#f7f5ef]' : 'text-[#13231a]'
+                }`}
+              >
+                {copy.nav.pricing}
+              </button>
+              <button
+                ref={howToRef}
+                type="button"
+                onClick={() => navigateTo('how-to')}
+                aria-current={activePage === 'how-to' ? 'page' : undefined}
+                className={`transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
+                  navItemDark.howto ? 'text-[#f7f5ef]' : 'text-[#13231a]'
+                } ${
+                  activePage === 'how-to'
+                    ? navItemDark.howto
+                      ? 'underline decoration-[#9ec7b4]'
+                      : 'underline decoration-[#234e37]'
+                    : 'opacity-90 hover:opacity-100 hover:underline'
+                }`}
+              >
+                {copy.nav.howTo}
+              </button>
+            </nav>
+
+            <div className="relative shrink-0">
+              <button
+                ref={ctaRef}
+                type="button"
+                onClick={() => openInquiryDrawer('Farm AI Deployment & Onboarding')}
+                className={`squircle-btn px-4 py-2 text-xs font-semibold transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                  navItemDark.cta
+                    ? 'bg-[#f7f5ef] text-[#0d2017] hover:bg-[#efeae0]'
+                    : 'bg-[#13231a] text-[#f7f5ef] hover:bg-[#234e37]'
+                }`}
+              >
+                {copy.nav.deployCta}
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -570,59 +583,67 @@ export default function App() {
                   aria-hidden="true"
                 />
 
-                {/* Top-Left Enlarged Copy Positioned Cleanly Below Full-Width Liquid Glass Bar */}
-                <div className="pointer-events-none absolute top-22 sm:top-24 left-6 sm:left-12 lg:left-16 z-10 w-[min(470px,86vw)]">
-                  <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#a5bcae]">
-                    {currentStageText.kicker}
-                  </p>
-                  <h1 className="mt-2 font-serif text-[clamp(1.8rem,3.2vw,2.75rem)] font-normal tracking-tight text-[#f7f5ef] leading-[1.1]">
-                    {currentStageText.headline}
-                  </h1>
-                  <p className="mt-3 text-sm sm:text-base text-[#e3ece7] leading-relaxed">
-                    {currentStageText.description}
-                  </p>
-                  <p className="mt-2.5 text-xs font-mono text-[#9ec7b4] leading-relaxed">
-                    {currentStageText.aiHelp}
-                  </p>
+                {/* Top-Left Enlarged Copy Aligned Flush with Unified max-w-7xl Grid */}
+                <div className="pointer-events-none absolute top-24 inset-x-0 z-10">
+                  <div className="max-w-7xl mx-auto px-6 sm:px-10">
+                    <div className="w-[min(470px,86vw)]">
+                      <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#a5bcae]">
+                        {currentStageText.kicker}
+                      </p>
+                      <h1 className="mt-2 font-serif text-[clamp(1.8rem,3.2vw,2.75rem)] font-normal tracking-tight text-[#f7f5ef] leading-[1.1]">
+                        {currentStageText.headline}
+                      </h1>
+                      <p className="mt-3 text-sm sm:text-base text-[#e3ece7] leading-relaxed">
+                        {currentStageText.description}
+                      </p>
+                      <p className="mt-2.5 text-xs font-mono text-[#9ec7b4] leading-relaxed">
+                        {currentStageText.aiHelp}
+                      </p>
 
-                  {/* Understated Quick Links */}
-                  <div className="pointer-events-auto mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-[#f7f5ef]">
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('home', 'automation')}
-                      className="hover:text-[#a5bcae] underline underline-offset-4 decoration-[#7f9b89]/60 transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      {copy.heroLinks.whatItRuns}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('home', 'pricing')}
-                      className="hover:text-[#a5bcae] underline underline-offset-4 decoration-[#7f9b89]/60 transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      {copy.heroLinks.pricing}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('how-to')}
-                      className="hover:text-[#a5bcae] underline underline-offset-4 decoration-[#7f9b89]/60 transition-colors whitespace-nowrap cursor-pointer"
-                    >
-                      {copy.heroLinks.howTo}
-                    </button>
+                      {/* Understated Quick Links */}
+                      <div className="pointer-events-auto mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-[#f7f5ef]">
+                        <button
+                          type="button"
+                          onClick={() => navigateTo('home', 'automation')}
+                          className="hover:text-[#a5bcae] underline underline-offset-4 decoration-[#7f9b89]/60 transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          {copy.heroLinks.whatItRuns}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigateTo('home', 'pricing')}
+                          className="hover:text-[#a5bcae] underline underline-offset-4 decoration-[#7f9b89]/60 transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          {copy.heroLinks.pricing}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigateTo('how-to')}
+                          className="hover:text-[#a5bcae] underline underline-offset-4 decoration-[#7f9b89]/60 transition-colors whitespace-nowrap cursor-pointer"
+                        >
+                          {copy.heroLinks.howTo}
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Quiet Bottom Progress + Forceful Threshold Cue (spaced right of bottom-left language icon) */}
-                <div className="pointer-events-none absolute bottom-6 left-20 right-6 sm:left-24 sm:right-12 lg:right-16 z-10 flex items-center justify-between gap-4 text-[11px] font-mono text-[#a5bcae]">
-                  <span>
-                    {releaseTension > 0.08
-                      ? releaseTension > 0.72
-                        ? copy.heroLinks.enteringPrompt
-                        : copy.heroLinks.pushPrompt
-                      : copy.heroLinks.scrollPrompt}
-                  </span>
-                  <span className="tabular-nums">
-                    0{heroStageIndex + 1} / 0{HERO_SCROLL_STAGES.length}
-                  </span>
+                {/* Quiet Bottom Progress + Forceful Threshold Cue aligned on unified rail */}
+                <div className="pointer-events-none absolute bottom-5 inset-x-0 z-10">
+                  <div className="max-w-7xl mx-auto px-6 sm:px-10">
+                    <div className="pl-16 h-12 flex items-center justify-between gap-4 text-[11px] font-mono text-[#a5bcae]">
+                      <span>
+                        {releaseTension > 0.08
+                          ? releaseTension > 0.72
+                            ? copy.heroLinks.enteringPrompt
+                            : copy.heroLinks.pushPrompt
+                          : copy.heroLinks.scrollPrompt}
+                      </span>
+                      <span className="tabular-nums">
+                        0{heroStageIndex + 1} / 0{HERO_SCROLL_STAGES.length}
+                      </span>
+                    </div>
+                  </div>
                 </div>
                 <div
                   className="pointer-events-none absolute bottom-0 left-0 right-0 h-[3px] bg-[#a5bcae]/20"
@@ -716,7 +737,7 @@ export default function App() {
             {/* Research Collaboration Invitation */}
             <section className="py-20 lg:py-24 bg-[#f7f5ef]">
               <div className="max-w-7xl mx-auto px-6 sm:px-10">
-                <div className="rounded-3xl border border-[#13231a]/12 bg-[#efeae0] p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="squircle-card-lg border border-[#13231a]/12 bg-[#efeae0] p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-8">
                     <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#466151] mb-3">
                       Research Collaboration
@@ -733,7 +754,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => openInquiryDrawer('Institutional & University Research')}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#13231a] px-6 py-3.5 text-sm font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-2 squircle-btn bg-[#13231a] px-6 py-3.5 text-sm font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>Explore research collaboration</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />

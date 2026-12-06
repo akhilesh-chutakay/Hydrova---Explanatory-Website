@@ -1109,7 +1109,7 @@ export function HeroAquaponicsScene({
 
       {hoverInfo && (
         <div
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-lg border border-[#a5bcae]/30 bg-[#08150f]/95 px-3.5 py-2 text-left shadow-lg"
+          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full squircle-inner border border-[#a5bcae]/30 bg-[#08150f]/95 px-3.5 py-2 text-left shadow-lg"
           style={{ left: hoverInfo.x, top: hoverInfo.y }}
         >
           <p className="text-xs font-semibold text-[#f7f5ef] whitespace-nowrap">

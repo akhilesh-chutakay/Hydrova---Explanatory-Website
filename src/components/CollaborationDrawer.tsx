@@ -96,7 +96,7 @@ export function CollaborationDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-xl h-full bg-[#fcfbf7] text-[#13231a] border-l border-[#13231a]/15 overflow-y-auto shadow-2xl flex flex-col">
+      <div className="relative w-full max-w-xl h-full bg-[#fcfbf7] text-[#13231a] border-l border-[#13231a]/15 overflow-y-auto shadow-2xl flex flex-col sm:rounded-l-[36px] squircle">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#13231a]/10 bg-[#fcfbf7] px-6 sm:px-8 py-4">
           <p className="text-xs font-mono text-[#466151]">
@@ -106,7 +106,7 @@ export function CollaborationDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close inquiry drawer"
-            className="rounded-lg p-2 text-[#4a5d52] hover:bg-[#efeae0] hover:text-[#13231a] transition-colors cursor-pointer"
+            className="squircle-btn p-2 text-[#4a5d52] hover:bg-[#efeae0] hover:text-[#13231a] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -114,7 +114,7 @@ export function CollaborationDrawer({
 
         <div className="p-6 sm:p-8 flex-1">
           {submittedRecord ? (
-            <div className="rounded-2xl border border-[#234e37]/25 bg-[#f7f5ef] p-6 sm:p-8 space-y-4">
+            <div className="squircle-card border border-[#234e37]/25 bg-[#f7f5ef] p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-2.5 text-[#234e37]">
                 <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
                 <span className="font-mono text-xs uppercase tracking-wider">
@@ -133,14 +133,14 @@ export function CollaborationDrawer({
                 <button
                   type="button"
                   onClick={handleResetForm}
-                  className="rounded-lg border border-[#13231a]/18 bg-[#fcfbf7] px-4 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] cursor-pointer"
+                  className="squircle-btn border border-[#13231a]/18 bg-[#fcfbf7] px-4 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] cursor-pointer"
                 >
                   Submit another inquiry
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] cursor-pointer"
+                  className="squircle-btn bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] cursor-pointer"
                 >
                   Close
                 </button>
@@ -173,7 +173,7 @@ export function CollaborationDrawer({
                         key={t}
                         type="button"
                         onClick={() => setTrack(t)}
-                        className={`text-left rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`text-left squircle-btn border px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
                           track === t
                             ? 'bg-[#13231a] text-[#f7f5ef] border-[#13231a]'
                             : 'bg-[#f7f5ef] text-[#35473c] border-[#13231a]/15 hover:text-[#13231a]'
@@ -199,7 +199,7 @@ export function CollaborationDrawer({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Dr. Elena Vance"
-                      className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                      className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
                     />
                   </div>
                   <div>
@@ -215,7 +215,7 @@ export function CollaborationDrawer({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="researcher@university.edu"
-                      className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                      className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
                     />
                   </div>
                 </div>
@@ -234,7 +234,7 @@ export function CollaborationDrawer({
                       value={institution}
                       onChange={(e) => setInstitution(e.target.value)}
                       placeholder="Department of Biosystems Engineering"
-                      className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                      className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
                     />
                   </div>
 
@@ -249,7 +249,7 @@ export function CollaborationDrawer({
                       id="collab-discipline"
                       value={discipline}
                       onChange={(e) => setDiscipline(e.target.value)}
-                      className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                      className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
                     >
                       <option>Aquaponics &amp; Biological Systems</option>
                       <option>Water &amp; Environmental Engineering</option>
@@ -274,7 +274,7 @@ export function CollaborationDrawer({
                     value={doiOrUrl}
                     onChange={(e) => setDoiOrUrl(e.target.value)}
                     placeholder="https://doi.org/10.xxxx/..."
-                    className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm font-mono text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                    className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm font-mono text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
                   />
                 </div>
 
@@ -293,7 +293,7 @@ export function CollaborationDrawer({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Describe study conditions, species/configuration focus, or collaborative trial parameters..."
-                    className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                    className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
                   />
                 </div>
 
@@ -307,13 +307,13 @@ export function CollaborationDrawer({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="rounded-lg border border-[#13231a]/15 px-4 py-2.5 text-xs font-medium text-[#35473c] hover:text-[#13231a] cursor-pointer"
+                    className="squircle-btn border border-[#13231a]/15 px-4 py-2.5 text-xs font-medium text-[#35473c] hover:text-[#13231a] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="rounded-lg bg-[#13231a] px-5 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors cursor-pointer"
+                    className="squircle-btn bg-[#13231a] px-5 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors cursor-pointer"
                   >
                     Submit inquiry
                   </button>

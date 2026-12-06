@@ -94,7 +94,7 @@ export function ResearchAreasSection({
           {/* Right Scientific Dossier Panel */}
           <div
             role="tabpanel"
-            className="lg:col-span-8 rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-8 lg:p-10"
+            className="lg:col-span-8 squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-8 lg:p-10"
           >
             <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#13231a]/10">
               <div>
@@ -108,7 +108,7 @@ export function ResearchAreasSection({
               <button
                 type="button"
                 onClick={() => onFilterPublications(activeArea.filterCategory)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#13231a]/15 bg-[#f7f5ef] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 squircle-btn border border-[#13231a]/15 bg-[#f7f5ef] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Filter {activeArea.shortLabel} papers</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -147,7 +147,7 @@ export function ResearchAreasSection({
                 {activeArea.diagramNodes.map((node, idx) => (
                   <div
                     key={node.stage}
-                    className="rounded-xl border border-[#13231a]/10 bg-[#f7f5ef] p-4 flex flex-col justify-between"
+                    className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-4 flex flex-col justify-between"
                   >
                     <div>
                       <span className="font-mono text-[11px] text-[#466151] tabular-nums">
@@ -214,7 +214,7 @@ export function ResearchAreasSection({
                       key={pub.id}
                       type="button"
                       onClick={() => onSelectPublication(pub)}
-                      className="w-full py-3 flex items-center justify-between gap-4 text-left hover:bg-[#f7f5ef] px-2 -mx-2 rounded-lg transition-colors cursor-pointer group"
+                      className="w-full py-3 flex items-center justify-between gap-4 text-left hover:bg-[#f7f5ef] px-2 -mx-2 squircle-btn transition-colors cursor-pointer group"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-[#13231a] group-hover:text-[#234e37] transition-colors truncate">

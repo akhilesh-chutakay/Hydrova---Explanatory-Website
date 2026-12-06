@@ -79,7 +79,7 @@ export function HydrovaRdSection() {
                 key={btn.key}
                 type="button"
                 onClick={() => setFilter(btn.key)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`squircle-btn px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   filter === btn.key
                     ? 'bg-[#13231a] text-[#f7f5ef]'
                     : 'bg-[#fcfbf7] border border-[#13231a]/12 text-[#35473c] hover:text-[#13231a]'
@@ -102,7 +102,7 @@ export function HydrovaRdSection() {
                   key={track.id}
                   type="button"
                   onClick={() => setSelectedTrackId(track.id)}
-                  className={`text-left rounded-xl p-4 border transition-colors cursor-pointer ${
+                  className={`text-left squircle-inner p-4 border transition-colors cursor-pointer ${
                     selected
                       ? 'bg-[#fcfbf7] border-[#234e37] shadow-xs'
                       : 'bg-[#f7f5ef] border-[#13231a]/10 hover:bg-[#fcfbf7]'
@@ -126,7 +126,7 @@ export function HydrovaRdSection() {
           </div>
 
           {/* Selected Track Analytical Dossier */}
-          <div className="lg:col-span-7 rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-8 lg:p-10">
+          <div className="lg:col-span-7 squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-8 lg:p-10">
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#13231a]/10">
               <div>
                 <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">

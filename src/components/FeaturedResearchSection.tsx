@@ -90,7 +90,7 @@ export function FeaturedResearchSection({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search title, author, DOI, year..."
               aria-label="Search featured scientific publications"
-              className="w-full rounded-lg border border-[#13231a]/18 bg-[#fcfbf7] pl-10 pr-9 py-2.5 text-sm text-[#13231a] placeholder:text-[#596c60] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+              className="w-full squircle-btn border border-[#13231a]/18 bg-[#fcfbf7] pl-10 pr-9 py-2.5 text-sm text-[#13231a] placeholder:text-[#596c60] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
             />
             {searchQuery && (
               <button
@@ -118,7 +118,7 @@ export function FeaturedResearchSection({
                 key={cat}
                 type="button"
                 onClick={() => onCategoryChange(cat)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`squircle-btn px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'bg-[#13231a] text-[#f7f5ef]'
                     : 'bg-[#efeae0] text-[#35473c] hover:bg-[#e2dcd0] hover:text-[#13231a]'
@@ -132,7 +132,7 @@ export function FeaturedResearchSection({
 
         {/* Empty State */}
         {filtered.length === 0 ? (
-          <div className="py-16 text-center rounded-2xl border border-[#13231a]/10 bg-[#fcfbf7] mt-10">
+          <div className="py-16 text-center squircle-card border border-[#13231a]/10 bg-[#fcfbf7] mt-10">
             <p className="font-serif text-xl text-[#13231a]">
               No matching publications found
             </p>
@@ -145,7 +145,7 @@ export function FeaturedResearchSection({
                 onCategoryChange('All');
                 onSearchChange('');
               }}
-              className="mt-5 rounded-lg bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors cursor-pointer"
+              className="mt-5 squircle-btn bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors cursor-pointer"
             >
               Reset filters
             </button>
@@ -154,7 +154,7 @@ export function FeaturedResearchSection({
           <div className="mt-10 space-y-12">
             {/* Tier 1: Lead Editorial Monograph */}
             {leadPublication && (
-              <article className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+              <article className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                   <div className="lg:col-span-7">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#466151] font-mono">
@@ -196,7 +196,7 @@ export function FeaturedResearchSection({
                       <button
                         type="button"
                         onClick={() => onSelectPublication(leadPublication)}
-                        className="rounded-lg bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="squircle-btn bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         Open scientific dossier
                       </button>
@@ -275,7 +275,7 @@ export function FeaturedResearchSection({
                         {pub.abstract}
                       </p>
 
-                      <p className="mt-3 text-xs text-[#13231a] leading-relaxed bg-[#efeae0]/70 rounded-lg p-3">
+                      <p className="mt-3 text-xs text-[#13231a] leading-relaxed bg-[#efeae0]/70 squircle-inner p-3">
                         <span className="font-semibold">Key finding: </span>
                         {pub.keyFindings[0]}
                       </p>
@@ -346,7 +346,7 @@ export function FeaturedResearchSection({
                         <button
                           type="button"
                           onClick={() => onSelectPublication(pub)}
-                          className="rounded-lg border border-[#13231a]/15 bg-[#fcfbf7] px-3 py-1.5 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
+                          className="squircle-btn border border-[#13231a]/15 bg-[#fcfbf7] px-3 py-1.5 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           View dossier
                         </button>

@@ -75,7 +75,7 @@ export function KnowledgeLibrarySection({
           <button
             type="button"
             onClick={onOpenSubmissionDrawer}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#13231a]/20 bg-[#fcfbf7] px-4 py-2.5 text-xs font-semibold text-[#13231a] hover:bg-[#efeae0] transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start lg:self-auto"
+            className="inline-flex items-center gap-2 squircle-btn border border-[#13231a]/20 bg-[#fcfbf7] px-4 py-2.5 text-xs font-semibold text-[#13231a] hover:bg-[#efeae0] transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start lg:self-auto"
           >
             <FilePlus2 className="w-4 h-4 text-[#234e37]" aria-hidden="true" />
             <span>Submit paper or dataset</span>
@@ -95,7 +95,7 @@ export function KnowledgeLibrarySection({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter library by author, keyword, journal, DOI..."
               aria-label="Filter knowledge library"
-              className="w-full rounded-lg border border-[#13231a]/18 bg-[#fcfbf7] pl-10 pr-9 py-2.5 text-sm text-[#13231a] placeholder:text-[#596c60] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+              className="w-full squircle-btn border border-[#13231a]/18 bg-[#fcfbf7] pl-10 pr-9 py-2.5 text-sm text-[#13231a] placeholder:text-[#596c60] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
             />
             {query && (
               <button
@@ -114,7 +114,7 @@ export function KnowledgeLibrarySection({
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as 'All formats' | PublicationType)}
               aria-label="Filter by document format"
-              className="rounded-lg border border-[#13231a]/18 bg-[#fcfbf7] px-3 py-2 text-xs font-medium text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+              className="squircle-btn border border-[#13231a]/18 bg-[#fcfbf7] px-3 py-2 text-xs font-medium text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
             >
               {LIBRARY_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -127,7 +127,7 @@ export function KnowledgeLibrarySection({
               type="button"
               onClick={() => setOpenAccessOnly((v) => !v)}
               aria-pressed={openAccessOnly}
-              className={`rounded-lg px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`squircle-btn px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 openAccessOnly
                   ? 'bg-[#234e37] text-[#f7f5ef]'
                   : 'bg-[#efeae0] text-[#35473c] hover:text-[#13231a]'
@@ -151,7 +151,7 @@ export function KnowledgeLibrarySection({
                 setTypeFilter('All formats');
                 setOpenAccessOnly(false);
               }}
-              className="mt-4 rounded-lg bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] cursor-pointer"
+              className="mt-4 squircle-btn bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] cursor-pointer"
             >
               Reset library filters
             </button>
@@ -161,7 +161,7 @@ export function KnowledgeLibrarySection({
             {entries.map((pub) => (
               <div
                 key={pub.id}
-                className="py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#efeae0]/40 px-3 -mx-3 rounded-xl transition-colors"
+                className="py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[#efeae0]/40 px-3 -mx-3 squircle-inner transition-colors"
               >
                 <div className="min-w-0 max-w-4xl">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[#466151]">
@@ -199,7 +199,7 @@ export function KnowledgeLibrarySection({
                   <button
                     type="button"
                     onClick={() => onSelectPublication(pub)}
-                    className="rounded-lg border border-[#13231a]/15 bg-[#fcfbf7] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
+                    className="squircle-btn border border-[#13231a]/15 bg-[#fcfbf7] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     Cite &amp; abstract
                   </button>
@@ -207,7 +207,7 @@ export function KnowledgeLibrarySection({
                     href={pub.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#13231a] px-3.5 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1 squircle-btn bg-[#13231a] px-3.5 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap"
                   >
                     <span>{pub.doi ? 'DOI Source' : 'Publisher'}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

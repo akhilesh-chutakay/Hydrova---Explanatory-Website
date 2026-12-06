@@ -145,6 +145,10 @@ export function HorizontalShowcaseTrack({
     onActivePanelChange?.(activePanelIndex);
   }, [activePanelIndex, onActivePanelChange]);
 
+  useEffect(() => {
+    window.dispatchEvent(new Event('hydrova-layout-moved'));
+  }, [slideProgress, activePanelIndex]);
+
   const jumpToPanel = (panelIdx: number) => {
     const el = trackRef.current;
     if (!el) return;
@@ -207,11 +211,11 @@ export function HorizontalShowcaseTrack({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {p1.tasks.map((task) => (
                   <div
                     key={task.code}
-                    className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-4 sm:p-5 flex flex-col justify-between gap-3"
+                    className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-5 flex flex-col justify-between gap-3"
                   >
                     <div>
                       <span className="font-mono text-[11px] text-[#466151] tabular-nums">
@@ -251,7 +255,7 @@ export function HorizontalShowcaseTrack({
                 <button
                   type="button"
                   onClick={() => onNavigatePage('how-to')}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#13231a] px-4 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
+                  className="inline-flex items-center gap-2 squircle-btn bg-[#13231a] px-4 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
                 >
                   <span>{p2.cta}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -262,7 +266,7 @@ export function HorizontalShowcaseTrack({
                 {p2.moments.map((item) => (
                   <div
                     key={item.time}
-                    className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-5 sm:p-6 flex flex-col justify-between gap-4"
+                    className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-5 sm:p-6 flex flex-col justify-between gap-4"
                   >
                     <div>
                       <p className="text-[11px] font-mono text-[#466151] mb-2">{item.time}</p>
@@ -302,7 +306,7 @@ export function HorizontalShowcaseTrack({
                     <button
                       type="button"
                       onClick={() => jumpToPanel(3)}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#f7f5ef] px-4 py-2.5 text-xs font-semibold text-[#0d2017] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
+                      className="inline-flex items-center gap-2 squircle-btn bg-[#f7f5ef] px-4 py-2.5 text-xs font-semibold text-[#0d2017] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <span>{p3.primaryCta}</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -317,11 +321,11 @@ export function HorizontalShowcaseTrack({
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {p3.specs.map((spec) => (
                     <div
                       key={spec.label}
-                      className="rounded-2xl border border-[#a5bcae]/20 bg-[#132c20] p-4 sm:p-5"
+                      className="squircle-card border border-[#a5bcae]/20 bg-[#132c20] p-4 sm:p-5"
                     >
                       <p className="text-[10px] font-mono uppercase tracking-wider text-[#9ec7b4]">
                         {spec.label}
@@ -357,14 +361,14 @@ export function HorizontalShowcaseTrack({
                 </div>
 
                 <div
-                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#efeae0] self-start sm:self-auto"
+                  className="inline-flex items-center gap-1 p-1 squircle-inner bg-[#efeae0] self-start sm:self-auto"
                   role="group"
                   aria-label="Billing interval"
                 >
                   <button
                     type="button"
                     onClick={() => setBillingAnnual(true)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    className={`squircle-btn px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       billingAnnual
                         ? 'bg-[#fcfbf7] text-[#13231a]'
                         : 'text-[#4a5d52] hover:text-[#13231a]'
@@ -375,7 +379,7 @@ export function HorizontalShowcaseTrack({
                   <button
                     type="button"
                     onClick={() => setBillingAnnual(false)}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    className={`squircle-btn px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       !billingAnnual
                         ? 'bg-[#fcfbf7] text-[#13231a]'
                         : 'text-[#4a5d52] hover:text-[#13231a]'
@@ -398,7 +402,7 @@ export function HorizontalShowcaseTrack({
                     <div
                       key={tier.name}
                       data-nav-surface={meta.highlighted ? 'dark' : 'light'}
-                      className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+                      className={`squircle-card border p-5 flex flex-col justify-between gap-4 ${
                         meta.highlighted
                           ? 'bg-[#0d2017] text-[#f7f5ef] border-[#0d2017]'
                           : 'bg-[#fcfbf7] text-[#13231a] border-[#13231a]/12'
@@ -460,7 +464,7 @@ export function HorizontalShowcaseTrack({
                       <button
                         type="button"
                         onClick={() => onRequestDeployment(tier.name)}
-                        className={`w-full rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`w-full squircle-btn px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                           meta.highlighted
                             ? 'bg-[#f7f5ef] text-[#0d2017] hover:bg-[#efeae0]'
                             : 'bg-[#13231a] text-[#f7f5ef] hover:bg-[#234e37]'
@@ -476,37 +480,41 @@ export function HorizontalShowcaseTrack({
           </div>
         </div>
 
-        {/* Bottom Horizontal Track Bar (offset right of the bottom-left Language/Vibe icon) */}
+        {/* Bottom Horizontal Track Bar aligned on max-w-7xl rail, indented right of bottom-left corner dock icon */}
         <div
-          className={`shrink-0 border-t pl-20 pr-6 sm:pl-24 sm:pr-10 py-3 flex items-center justify-between gap-4 text-[11px] font-mono transition-colors ${
+          className={`shrink-0 border-t transition-colors ${
             activePanelIndex === 2
               ? 'bg-[#0d2017] text-[#a5bcae] border-[#a5bcae]/15'
               : 'bg-[#f7f5ef] text-[#466151] border-[#13231a]/10'
           }`}
         >
-          <div className="flex items-center gap-4 overflow-x-auto">
-            {copy.panels.labels.map((label, idx) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => jumpToPanel(idx)}
-                className={`whitespace-nowrap transition-opacity cursor-pointer ${
-                  activePanelIndex === idx
-                    ? 'opacity-100 underline underline-offset-4'
-                    : 'opacity-55 hover:opacity-90'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="max-w-7xl mx-auto px-6 sm:px-10 py-5">
+            <div className="pl-16 h-12 flex items-center justify-between gap-4 text-[11px] font-mono">
+              <div className="flex items-center gap-4 overflow-x-auto">
+                {copy.panels.labels.map((label, idx) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => jumpToPanel(idx)}
+                    className={`whitespace-nowrap transition-opacity cursor-pointer ${
+                      activePanelIndex === idx
+                        ? 'opacity-100 underline underline-offset-4'
+                        : 'opacity-55 hover:opacity-90'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <span className="tabular-nums shrink-0 hidden sm:inline">
+                {activePanelIndex === panelCount - 1
+                  ? pricingTension > 0.08
+                    ? p4.keepPushingHint
+                    : p4.scrollHint
+                  : p4.scrollHint}
+              </span>
+            </div>
           </div>
-          <span className="tabular-nums shrink-0 hidden sm:inline">
-            {activePanelIndex === panelCount - 1
-              ? pricingTension > 0.08
-                ? p4.keepPushingHint
-                : p4.scrollHint
-              : p4.scrollHint}
-          </span>
         </div>
       </div>
     </section>
