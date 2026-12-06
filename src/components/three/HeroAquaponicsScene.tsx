@@ -128,6 +128,8 @@ interface ProbeAnnotation {
 interface HeroAquaponicsSceneProps {
   stageIndex: number;
   scrollProgress?: number;
+  autoPlayActive?: boolean;
+  onManualInteract?: () => void;
 }
 
 const _vec3 = new THREE.Vector3();
@@ -139,16 +141,30 @@ const _color = new THREE.Color();
 export function HeroAquaponicsScene({
   stageIndex,
   scrollProgress,
+  autoPlayActive = false,
+  onManualInteract,
 }: HeroAquaponicsSceneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hoverInfo, setHoverInfo] = useState<HoverInfo | null>(null);
 
   const stageIndexRef = useRef(stageIndex);
   stageIndexRef.current = stageIndex;
+  const autoPlayActiveRef = useRef(autoPlayActive);
+  const onManualInteractRef = useRef(onManualInteract);
+  onManualInteractRef.current = onManualInteract;
+
   const lastActivityRef = useRef<number>(
     typeof performance !== 'undefined' ? performance.now() : 0
   );
   const prevScrollProgressRef = useRef<number | undefined>(scrollProgress);
+
+  useEffect(() => {
+    const wasAuto = autoPlayActiveRef.current;
+    autoPlayActiveRef.current = autoPlayActive;
+    if (wasAuto && !autoPlayActive) {
+      lastActivityRef.current = performance.now();
+    }
+  }, [autoPlayActive]);
 
   const cameraTransitionRef = useRef<{
     active: boolean;
@@ -295,6 +311,7 @@ export function HeroAquaponicsScene({
     const onControlStart = () => {
       cameraTransitionRef.current.active = false;
       markUserActivity();
+      onManualInteractRef.current?.();
     };
     controls.addEventListener('start', onControlStart);
     window.addEventListener('scroll', markUserActivity, { passive: true });
@@ -1021,8 +1038,11 @@ export function HeroAquaponicsScene({
       const elapsed = clock.getElapsedTime();
       const nowMs = performance.now();
 
-      // Gradual scale & rotate idle motion starts smoothly after 3.5 seconds of inactivity
-      const isIdle = !prefersReducedMotion && nowMs - lastActivityRef.current >= 3500;
+      // Gradual scale & rotate idle motion starts smoothly after 3.5 seconds of inactivity once the initial showcase run finishes
+      const isIdle =
+        !prefersReducedMotion &&
+        !autoPlayActiveRef.current &&
+        nowMs - lastActivityRef.current >= 3500;
       idleBlend = THREE.MathUtils.damp(idleBlend, isIdle ? 1 : 0, isIdle ? 1.35 : 3.2, delta);
 
       if (idleBlend > 0.001) {

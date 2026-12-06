@@ -129,6 +129,15 @@ export default function App() {
 
   // Scrollytelling state
   const [heroStageProgress, setHeroStageProgress] = useState(0);
+  const initialRunEligible =
+    typeof window !== 'undefined' &&
+    (HASH_TO_PAGE[window.location.hash] ?? 'home') === 'home' &&
+    !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches &&
+    window.scrollY <= 12;
+  const initialRunDoneRef = useRef(!initialRunEligible);
+  const [autoHeroStage, setAutoHeroStage] = useState<number | null>(
+    initialRunEligible ? 0 : null
+  );
   const [activeHorizontalPanel, setActiveHorizontalPanel] = useState(0);
   const [horizScrollZone, setHorizScrollZone] = useState<'before' | 'inside' | 'past'>('before');
   const [isOverLightSurface, setIsOverLightSurface] = useState(false);
@@ -139,6 +148,13 @@ export default function App() {
   const horizontalTrackRef = useRef<HTMLElement | null>(null);
   const pendingAnchorRef = useRef<HomeAnchorKey | null>(null);
   const snappingRef = useRef(false);
+
+  const stopInitialHeroRun = useCallback(() => {
+    if (!initialRunDoneRef.current) {
+      initialRunDoneRef.current = true;
+    }
+    setAutoHeroStage((prev) => (prev === null ? prev : null));
+  }, []);
 
   const headerPillRef = useRef<HTMLDivElement | null>(null);
   const brandRef = useRef<HTMLButtonElement | null>(null);
@@ -186,6 +202,7 @@ export default function App() {
 
   const navigateTo = useCallback(
     (page: AppPageKey, homeAnchor?: HomeAnchorKey) => {
+      stopInitialHeroRun();
       const targetHash = PAGE_TO_HASH[page];
       if (window.location.hash !== targetHash) {
         window.history.pushState(null, '', targetHash);
@@ -207,7 +224,7 @@ export default function App() {
       }
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     },
-    [activePage, scrollToHomeAnchor]
+    [activePage, scrollToHomeAnchor, stopInitialHeroRun]
   );
 
   // Execute deferred anchor scroll after switching from a sub-page back to Home
@@ -492,10 +509,64 @@ export default function App() {
     };
   }, [activePage, collabOpen, activePublication]);
 
-  const heroStageIndex = Math.min(
-    HERO_SCROLL_STAGES.length - 1,
-    Math.round(heroStageProgress * (HERO_SCROLL_STAGES.length - 1))
-  );
+  // Initial 1-run 3D explainer auto-showcase switching every 6s, then returning to manual + 3.5s inactivity behavior
+  useEffect(() => {
+    if (autoHeroStage === null) return;
+    if (activePage !== 'home' || collabOpen || activePublication) {
+      stopInitialHeroRun();
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setAutoHeroStage((prev) => {
+        if (prev === null) return null;
+        if (prev < HERO_SCROLL_STAGES.length - 1) {
+          return prev + 1;
+        }
+        initialRunDoneRef.current = true;
+        return null;
+      });
+    }, 6000);
+
+    return () => window.clearTimeout(timer);
+  }, [autoHeroStage, activePage, collabOpen, activePublication, stopInitialHeroRun]);
+
+  // Any manual wheel/scroll action immediately stops the initial auto-run and hands control to the user
+  useEffect(() => {
+    if (autoHeroStage === null) return;
+
+    const onWheelManual = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > 1 || Math.abs(e.deltaX) > 1) {
+        stopInitialHeroRun();
+      }
+    };
+    const onScrollManual = () => {
+      if (window.scrollY > 12) {
+        stopInitialHeroRun();
+      }
+    };
+
+    window.addEventListener('wheel', onWheelManual, { passive: true });
+    window.addEventListener('scroll', onScrollManual, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', onWheelManual);
+      window.removeEventListener('scroll', onScrollManual);
+    };
+  }, [autoHeroStage, stopInitialHeroRun]);
+
+  const isAutoRunActive = activePage === 'home' && autoHeroStage !== null;
+  const effectiveHeroProgress =
+    activePage === 'home' && autoHeroStage !== null
+      ? autoHeroStage / Math.max(1, HERO_SCROLL_STAGES.length - 1)
+      : heroStageProgress;
+
+  const heroStageIndex =
+    activePage === 'home' && autoHeroStage !== null
+      ? autoHeroStage
+      : Math.min(
+          HERO_SCROLL_STAGES.length - 1,
+          Math.round(effectiveHeroProgress * (HERO_SCROLL_STAGES.length - 1))
+        );
 
   // Optional keyboard step navigation through 3D stages
   useEffect(() => {
@@ -503,6 +574,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (collabOpen || activePublication) return;
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      stopInitialHeroRun();
       const trackEl = heroTrackRef.current;
       if (!trackEl) return;
       const maxStageScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
@@ -517,16 +589,17 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activePage, collabOpen, activePublication, heroStageIndex]);
+  }, [activePage, collabOpen, activePublication, heroStageIndex, stopInitialHeroRun]);
 
   const openInquiryDrawer = (track: CollaborationTrack) => {
+    stopInitialHeroRun();
     setCollabTrack(track);
     setCollabOpen(true);
   };
 
   const currentStageText = copy.heroStages[heroStageIndex] ?? copy.heroStages[0];
   const scrollProgressPct =
-    ((heroStageProgress * (HERO_SCROLL_STAGES.length - 1) + 1) /
+    ((effectiveHeroProgress * (HERO_SCROLL_STAGES.length - 1) + 1) /
       HERO_SCROLL_STAGES.length) *
     100;
 
@@ -682,7 +755,9 @@ export default function App() {
               >
                 <HeroAquaponicsScene
                   stageIndex={heroStageIndex}
-                  scrollProgress={heroStageProgress}
+                  scrollProgress={effectiveHeroProgress}
+                  autoPlayActive={isAutoRunActive}
+                  onManualInteract={stopInitialHeroRun}
                 />
 
                 {/* Left-Top Gradient Scrim — softened at top so navbar keeps wider 3D field of view */}
@@ -774,7 +849,9 @@ export default function App() {
                   aria-hidden="true"
                 >
                   <div
-                    className="h-full bg-[var(--accent-gold)] transition-[width] duration-75 ease-out"
+                    className={`h-full bg-[var(--accent-gold)] transition-[width] ease-out ${
+                      isAutoRunActive ? 'duration-500' : 'duration-75'
+                    }`}
                     style={{
                       width: `${scrollProgressPct}%`,
                     }}
