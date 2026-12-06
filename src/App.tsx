@@ -16,7 +16,7 @@ import {
   PANEL_JUMP_PROGRESS,
 } from './components/HorizontalShowcaseTrack';
 import { LanguageVibeDock } from './components/LanguageVibeDock';
-import { MiniPlantPot3D } from './components/MiniPlantPot3D';
+import { DeployAiWaterButton } from './components/DeployAiWaterButton';
 import { smoothScrollToY } from './utils/smoothScroll';
 import { HowToPage } from './components/HowToPage';
 import { ResearchAreasSection } from './components/ResearchAreasSection';
@@ -599,14 +599,14 @@ export default function App() {
               className="pointer-events-none absolute -inset-4 nav-water-refraction"
               aria-hidden="true"
             />
-            {/* Lower-50% Horizontal Optical 3D Element Color Refraction Band */}
+            {/* Lower-50% Horizontal Optical 3D Element Color Scattering Band */}
             <div
               className="pointer-events-none absolute inset-x-0 top-1/2 bottom-0 nav-3d-refraction-band"
               aria-hidden="true"
               style={{
-                opacity: activePage === 'home' && !isOverLightSurface ? 0.78 : 0,
+                opacity: activePage === 'home' && !isOverLightSurface ? 0.84 : 0,
                 background:
-                  'radial-gradient(24% 160% at var(--refract-gold-x, 28%) 75%, color-mix(in srgb, var(--accent-gold) 30%, transparent), transparent 70%), radial-gradient(28% 170% at var(--refract-emerald-x, 66%) 80%, color-mix(in srgb, var(--green-700) 36%, transparent), transparent 72%), radial-gradient(22% 150% at var(--refract-cream-x, 48%) 70%, color-mix(in srgb, var(--cream) 16%, transparent), transparent 68%), radial-gradient(26% 160% at var(--refract-ai-x, 54%) 65%, color-mix(in srgb, var(--green-600) 32%, transparent), transparent 72%)',
+                  'radial-gradient(24% 165% at var(--refract-gold-x, 26%) 75%, color-mix(in srgb, var(--accent-gold) 30%, transparent), transparent 70%), radial-gradient(28% 175% at var(--refract-blue-x, 42%) 78%, rgba(34, 195, 255, 0.28), transparent 72%), radial-gradient(28% 170% at var(--refract-emerald-x, 66%) 80%, color-mix(in srgb, var(--green-700) 34%, transparent), transparent 72%), radial-gradient(22% 150% at var(--refract-cream-x, 48%) 70%, color-mix(in srgb, var(--cream) 16%, transparent), transparent 68%), radial-gradient(26% 160% at var(--refract-ai-x, 54%) 65%, rgba(56, 214, 255, 0.24), transparent 72%)',
               }}
             />
 
@@ -682,15 +682,12 @@ export default function App() {
             </nav>
 
             <div className="relative shrink-0 translate-x-[3.5px]">
-              <button
+              <DeployAiWaterButton
                 ref={ctaRef}
-                type="button"
-                onClick={() => openInquiryDrawer('Farm AI Deployment & Onboarding')}
-                className="group relative overflow-hidden squircle-btn bg-[var(--green-900)] text-[var(--cream)] border border-[var(--accent-gold)] hover:bg-[var(--green-600)] hover:-translate-y-[1px] hover:border-[var(--cream)]/75 active:translate-y-0 px-4 py-2 text-xs font-semibold transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <MiniPlantPot3D />
-                <span className="relative z-10">{copy.nav.deployCta}</span>
-              </button>
+                label={copy.nav.deployCta}
+                isOverDarkBg={navItemDark.cta}
+                onTriggerOpen={() => openInquiryDrawer('Farm AI Deployment & Onboarding')}
+              />
             </div>
           </div>
         </div>
