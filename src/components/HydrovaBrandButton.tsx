@@ -7,11 +7,11 @@ import {
 
 interface HydrovaTabAquascapeProps {
   headerRef: MutableRefObject<HTMLDivElement | null>;
+  brandRef: MutableRefObject<HTMLButtonElement | null>;
   isOverDarkBg: boolean;
 }
 
 interface HydrovaBrandButtonProps {
-  isOverDarkBg: boolean;
   onClick: () => void;
 }
 
@@ -22,6 +22,24 @@ interface DropParticle {
   vy: number;
   life: number;
   maxLife: number;
+}
+
+interface BubbleParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  life: number;
+  maxLife: number;
+}
+
+interface SurfaceRipple {
+  x: number;
+  y: number;
+  rx: number;
+  maxRx: number;
+  alpha: number;
 }
 
 interface LeafStrand {
@@ -36,18 +54,93 @@ interface LeafStrand {
   shade: number;
 }
 
+interface FishSpec {
+  rx: number;
+  ry: number;
+  minXRatio: number;
+  maxXRatio: number;
+  speed: number;
+  phaseOffset: number;
+  depthRatio: number;
+  jumpOffsetSec: number;
+  jumpDur: number;
+  jumpHeight: number;
+  bodyStops: [string, string, string];
+  finColor: string;
+  tailColor: string;
+  stripeColor: string;
+}
+
 // Strong opaque hanging leaves sprouting down from the top edge directly behind/above "Hydrova"
 const LEAF_STRANDS: LeafStrand[] = [
-  { anchorX: 22, length: 16.5, width: 3.6, baseTilt: -0.24, freq1: 1.7, freq2: 3.9, freq3: 6.4, phase: 0.2, shade: 0.2 },
-  { anchorX: 33, length: 20.5, width: 4.0, baseTilt: 0.14, freq1: 2.1, freq2: 4.3, freq3: 7.1, phase: 1.4, shade: 0.7 },
-  { anchorX: 45, length: 14.5, width: 3.2, baseTilt: -0.1, freq1: 1.5, freq2: 3.4, freq3: 5.8, phase: 2.7, shade: 0.4 },
-  { anchorX: 58, length: 19.5, width: 3.8, baseTilt: 0.18, freq1: 1.9, freq2: 4.7, freq3: 6.9, phase: 3.9, shade: 0.9 },
-  { anchorX: 71, length: 18.0, width: 3.6, baseTilt: -0.16, freq1: 2.3, freq2: 3.6, freq3: 7.4, phase: 4.8, shade: 0.3 },
+  { anchorX: 20, length: 16.5, width: 3.6, baseTilt: -0.24, freq1: 1.7, freq2: 3.9, freq3: 6.4, phase: 0.2, shade: 0.2 },
+  { anchorX: 32, length: 20.5, width: 4.0, baseTilt: 0.14, freq1: 2.1, freq2: 4.3, freq3: 7.1, phase: 1.4, shade: 0.7 },
+  { anchorX: 44, length: 14.5, width: 3.2, baseTilt: -0.1, freq1: 1.5, freq2: 3.4, freq3: 5.8, phase: 2.7, shade: 0.4 },
+  { anchorX: 57, length: 19.5, width: 3.8, baseTilt: 0.18, freq1: 1.9, freq2: 4.7, freq3: 6.9, phase: 3.9, shade: 0.9 },
+  { anchorX: 70, length: 18.0, width: 3.6, baseTilt: -0.16, freq1: 2.3, freq2: 3.6, freq3: 7.4, phase: 4.8, shade: 0.3 },
   { anchorX: 83, length: 21.0, width: 4.1, baseTilt: 0.24, freq1: 1.6, freq2: 4.1, freq3: 6.2, phase: 5.5, shade: 0.65 },
-  { anchorX: 95, length: 15.0, width: 3.3, baseTilt: -0.12, freq1: 2.0, freq2: 3.8, freq3: 6.7, phase: 0.9, shade: 0.5 },
+  { anchorX: 96, length: 15.0, width: 3.3, baseTilt: -0.12, freq1: 2.0, freq2: 3.8, freq3: 6.7, phase: 0.9, shade: 0.5 },
 ];
 
-export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquascapeProps) {
+const FISH_COHORT: FishSpec[] = [
+  // Larger vibrant Koi-Gold / Coral hero fish swimming all across the water & leaping every 10s
+  {
+    rx: 11.4,
+    ry: 5.5,
+    minXRatio: 0.08,
+    maxXRatio: 0.82,
+    speed: 0.095,
+    phaseOffset: 0.0,
+    depthRatio: 0.36,
+    jumpOffsetSec: 7.4,
+    jumpDur: 1.04,
+    jumpHeight: 21.0,
+    bodyStops: ['#FF6B4A', '#FFB347', '#FFF0C8'],
+    finColor: '#FF8E53',
+    tailColor: '#FFD166',
+    stripeColor: '#FFFFFF',
+  },
+  // Medium electric-cyan & emerald swimmer weaving opposite across the water and hopping staggered by 5s
+  {
+    rx: 8.6,
+    ry: 4.2,
+    minXRatio: 0.14,
+    maxXRatio: 0.88,
+    speed: 0.125,
+    phaseOffset: 0.46,
+    depthRatio: 0.56,
+    jumpOffsetSec: 2.4,
+    jumpDur: 0.86,
+    jumpHeight: 15.5,
+    bodyStops: ['#1CE8B5', '#2BD9FF', '#E2F8FF'],
+    finColor: '#C9A24B',
+    tailColor: '#66E3FF',
+    stripeColor: '#FFE082',
+  },
+  // Playful colorful berry-gold darting fish circling mid/left pockets
+  {
+    rx: 6.5,
+    ry: 3.3,
+    minXRatio: 0.06,
+    maxXRatio: 0.68,
+    speed: 0.175,
+    phaseOffset: 0.78,
+    depthRatio: 0.72,
+    jumpOffsetSec: 5.1,
+    jumpDur: 0.78,
+    jumpHeight: 13.0,
+    bodyStops: ['#FF5CA8', '#FFB84D', '#5AD2FF'],
+    finColor: '#FFD166',
+    tailColor: '#FF85B8',
+    stripeColor: '#FFF5D6',
+  },
+];
+
+export function HydrovaTabAquascape({
+  headerRef,
+  brandRef,
+  isOverDarkBg,
+}: HydrovaTabAquascapeProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isOverDarkRef = useRef(isOverDarkBg);
 
@@ -63,30 +156,69 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const sceneCanvas = document.createElement('canvas');
+    const sceneCtx = sceneCanvas.getContext('2d');
+    const blurCanvas = document.createElement('canvas');
+    const blurCtx = blurCanvas.getContext('2d');
+    const maskedBlurCanvas = document.createElement('canvas');
+    const maskedBlurCtx = maskedBlurCanvas.getContext('2d');
+    if (!sceneCtx || !blurCtx || !maskedBlurCtx) return;
+
     const reducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let width = 270;
+    let width = 280;
     let height = 56;
+    let dpr = 1;
+    let blurCenterX = 56;
+    let blurCenterY = 28;
+    let blurRadiusX = 54;
+    let blurRadiusY = 24;
+
+    const syncMetrics = () => {
+      const cRect = canvas.getBoundingClientRect();
+      const bRect = brandRef.current?.getBoundingClientRect();
+      if (bRect && bRect.width > 0) {
+        // Center directly on the letter 'r' inside "Hydrova" (~47% horizontal, 50% vertical)
+        blurCenterX = bRect.left - cRect.left + bRect.width * 0.47;
+        blurCenterY = bRect.top - cRect.top + bRect.height * 0.5;
+        blurRadiusX = Math.max(46, bRect.width * 0.72);
+        blurRadiusY = Math.max(20, bRect.height * 0.86);
+      } else {
+        blurCenterX = 56;
+        blurCenterY = height * 0.5;
+        blurRadiusX = 54;
+        blurRadiusY = 24;
+      }
+    };
 
     const syncSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      width = Math.max(220, Math.round(rect.width));
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      width = Math.max(240, Math.round(rect.width));
       height = Math.max(48, Math.round(rect.height));
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pw = Math.round(width * dpr);
+      const ph = Math.round(height * dpr);
+      canvas.width = pw;
+      canvas.height = ph;
+      sceneCanvas.width = pw;
+      sceneCanvas.height = ph;
+      blurCanvas.width = pw;
+      blurCanvas.height = ph;
+      maskedBlurCanvas.width = pw;
+      maskedBlurCanvas.height = ph;
+      syncMetrics();
     };
 
     syncSize();
     const ro = new ResizeObserver(syncSize);
     ro.observe(canvas);
+    if (brandRef.current) ro.observe(brandRef.current);
 
     const hoverState = {
-      x: 60,
-      smoothX: 60,
+      x: 64,
+      smoothX: 64,
       intensity: 0,
       targetIntensity: 0,
     };
@@ -94,7 +226,7 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
     const onPointerMove = (e: PointerEvent) => {
       const rect = header.getBoundingClientRect();
       const localX = e.clientX - rect.left;
-      if (localX >= 0 && localX <= width + 20) {
+      if (localX >= 0 && localX <= width + 24) {
         hoverState.x = Math.max(0, Math.min(width, localX));
         hoverState.targetIntensity = 1;
       } else {
@@ -110,40 +242,49 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
     header.addEventListener('pointerleave', onPointerLeave);
 
     const droplets: DropParticle[] = [];
+    const bubbles: BubbleParticle[] = [];
+    const ripples: SurfaceRipple[] = [];
+    const jumpStates = FISH_COHORT.map(() => ({ wasJumping: false, landingDone: false }));
+
     let rafId = 0;
     let prevTime = performance.now();
     let simTime = 0;
     let fishPhase = 0;
-    let wasJumping = false;
-    let jumpSplashEntryDone = false;
+    let bubbleTimer = 0;
+    let nibbleTimer = 0;
 
     const spawnSplash = (sx: number, sy: number, count: number) => {
       for (let i = 0; i < count; i++) {
         const angle = -Math.PI * 0.84 + (i / Math.max(1, count - 1)) * Math.PI * 0.68;
-        const speed = 26 + ((i * 21) % 20);
+        const speed = 26 + ((i * 21) % 22);
         droplets.push({
           x: sx,
           y: sy,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 11,
+          vy: Math.sin(angle) * speed - 12,
           life: 0,
           maxLife: 0.45 + (i % 3) * 0.08,
         });
       }
+      ripples.push({
+        x: sx,
+        y: sy,
+        rx: 3,
+        maxRx: 18,
+        alpha: 0.9,
+      });
     };
 
     // Follows the drawn downward-sloping water contour from behind Hydrova toward the bottom-right fade tail
     const getBaseTrackY = (px: number) => {
       const u = Math.max(0, Math.min(1, px / width));
       if (u <= 0.36) {
-        // Behind "Hydrova": starts near mid-bar (~27px) and dips gently to ~31px
         const t = u / 0.36;
-        return 27 + t * t * 4;
+        return 26.5 + t * t * 4;
       }
-      // Past "Hydrova" (x ~ 97px -> 270px): descends diagonally along the drawn track down to bottom edge (56px)
       const t = (u - 0.36) / 0.64;
-      const smooth = t * 0.72 + t * t * 0.28;
-      return 31 + smooth * (height - 30.5);
+      const smooth = t * 0.66 + t * t * 0.34;
+      return 30.5 + smooth * (height - 30);
     };
 
     const render = (now: number) => {
@@ -155,11 +296,14 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
 
       if (!reducedMotion) {
         simTime += dt;
-        fishPhase += dt * (1 + hoverState.intensity * 0.65);
+        fishPhase += dt * (1 + hoverState.intensity * 0.72);
+        bubbleTimer += dt;
+        nibbleTimer += dt;
       }
 
       const darkBg = isOverDarkRef.current;
-      ctx.clearRect(0, 0, width, height);
+      sceneCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sceneCtx.clearRect(0, 0, width, height);
 
       const getWaveY = (px: number) => {
         const u = Math.max(0, Math.min(1, px / width));
@@ -176,13 +320,13 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
           hoverDip =
             Math.exp(-dist * dist) *
             Math.sin(dist * 3.1 - simTime * 7.8) *
-            3.4 *
+            3.6 *
             hoverState.intensity;
         }
         return Math.min(height, getBaseTrackY(px) + flow + hoverDip);
       };
 
-      // 1) Top plants hanging from the upper edge — strong crisp opacity (no horizontal fade)
+      // 1) Top plants hanging from the upper edge — strong crisp opacity
       for (let i = 0; i < LEAF_STRANDS.length; i++) {
         const leaf = LEAF_STRANDS[i];
         const ax = leaf.anchorX;
@@ -199,24 +343,24 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
           hoverPush =
             (norm >= 0 ? 1 : -1) *
             (1 - Math.abs(norm) * 0.45) *
-            0.46 *
+            0.48 *
             hoverState.intensity;
         }
 
-        const swayAngle = leaf.baseTilt + windRaw * (0.5 + hoverState.intensity * 0.28) + hoverPush;
+        const swayAngle = leaf.baseTilt + windRaw * (0.52 + hoverState.intensity * 0.3) + hoverPush;
         const tipX = ax + Math.sin(swayAngle) * leaf.length;
         const tipY = Math.cos(swayAngle * 0.55) * leaf.length;
         const ctrlX = ax + Math.sin(swayAngle * 0.45) * (leaf.length * 0.56);
         const ctrlY = leaf.length * 0.52;
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(ax - leaf.width * 0.5, 0);
-        ctx.quadraticCurveTo(ctrlX - leaf.width * 0.45, ctrlY, tipX, tipY);
-        ctx.quadraticCurveTo(ctrlX + leaf.width * 0.45, ctrlY, ax + leaf.width * 0.5, 0);
-        ctx.closePath();
+        sceneCtx.save();
+        sceneCtx.beginPath();
+        sceneCtx.moveTo(ax - leaf.width * 0.5, 0);
+        sceneCtx.quadraticCurveTo(ctrlX - leaf.width * 0.45, ctrlY, tipX, tipY);
+        sceneCtx.quadraticCurveTo(ctrlX + leaf.width * 0.45, ctrlY, ax + leaf.width * 0.5, 0);
+        sceneCtx.closePath();
 
-        const leafGrad = ctx.createLinearGradient(ax, 0, tipX, tipY);
+        const leafGrad = sceneCtx.createLinearGradient(ax, 0, tipX, tipY);
         if (darkBg) {
           leafGrad.addColorStop(
             0,
@@ -230,131 +374,231 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
           );
           leafGrad.addColorStop(1, 'rgba(46, 162, 112, 0.94)');
         }
-        ctx.fillStyle = leafGrad;
-        ctx.fill();
-        ctx.restore();
+        sceneCtx.fillStyle = leafGrad;
+        sceneCtx.fill();
+        sceneCtx.restore();
       }
 
-      // 2) Tiny half-submerged fish gliding smoothly under/behind "Hydrova" and jumping every 10s — strong opacity
-      const glideCycle = (fishPhase * 0.14) % 1;
-      const fishX = 28 + 64 * (0.5 - 0.5 * Math.cos(glideCycle * Math.PI * 2));
-      const fishDir = Math.sin(glideCycle * Math.PI * 2) >= 0 ? 1 : -1;
+      // 2) Vibrant, varied, larger fish moving all throughout the water, diving, nibbling & jumping
+      const fishPositions: { x: number; y: number; jumping: boolean }[] = [];
 
-      const jumpClock = (simTime + 7.5) % 10;
-      const jumpDur = 0.94;
-      const isJumping = !reducedMotion && jumpClock < jumpDur;
-      let jumpOffset = 0;
-      let fishTilt = fishDir * Math.sin(fishPhase * 2.8) * 0.08;
+      for (let idx = 0; idx < FISH_COHORT.length; idx++) {
+        const f = FISH_COHORT[idx];
+        const jState = jumpStates[idx];
+        const cycle = (fishPhase * f.speed + f.phaseOffset) % 1;
+        // Organic non-linear ping-pong swim with slight playful surge modulation
+        const smoothPingPong = 0.5 - 0.5 * Math.cos(cycle * Math.PI * 2 + Math.sin(cycle * Math.PI * 4) * 0.18);
+        const fishX = (f.minXRatio + (f.maxXRatio - f.minXRatio) * smoothPingPong) * width;
+        const fishDir = Math.sin(cycle * Math.PI * 2 + Math.sin(cycle * Math.PI * 4) * 0.18) >= 0 ? 1 : -1;
 
-      if (isJumping) {
-        const u = jumpClock / jumpDur;
-        jumpOffset = Math.sin(u * Math.PI) * 17.5;
-        fishTilt = -Math.cos(u * Math.PI) * 0.58;
-        if (!wasJumping) {
-          spawnSplash(fishX, getWaveY(fishX), 6);
-          jumpSplashEntryDone = false;
+        const jumpClock = (simTime + f.jumpOffsetSec) % 10;
+        const isJumping = !reducedMotion && jumpClock < f.jumpDur;
+        let jumpArcY = 0;
+        const bobTilt = fishDir * Math.sin(fishPhase * (2.6 + idx * 0.7) + idx) * 0.12;
+        let fishTilt = bobTilt;
+
+        if (isJumping) {
+          const u = jumpClock / f.jumpDur;
+          jumpArcY = Math.sin(u * Math.PI) * f.jumpHeight;
+          fishTilt = -Math.cos(u * Math.PI) * 0.62;
+          if (!jState.wasJumping) {
+            spawnSplash(fishX, getWaveY(fishX), 6);
+            jState.landingDone = false;
+          }
+          if (u > 0.84 && !jState.landingDone) {
+            spawnSplash(fishX, getWaveY(fishX), 5);
+            jState.landingDone = true;
+          }
         }
-        if (u > 0.84 && !jumpSplashEntryDone) {
-          spawnSplash(fishX, getWaveY(fishX), 6);
-          jumpSplashEntryDone = true;
+        jState.wasJumping = isJumping;
+
+        const surfaceY = getWaveY(fishX);
+        const waterThickness = Math.max(4, height - surfaceY);
+        const organicDive =
+          Math.sin(fishPhase * (1.7 + idx * 0.65) + idx * 1.9) * (waterThickness * 0.28);
+        const swimDepth = Math.max(
+          1.6,
+          Math.min(waterThickness - f.ry * 0.65, waterThickness * f.depthRatio + organicDive)
+        );
+        const fishY = surfaceY + swimDepth - jumpArcY;
+
+        fishPositions.push({ x: fishX, y: fishY, jumping: isJumping });
+
+        sceneCtx.save();
+        sceneCtx.translate(fishX, fishY);
+        sceneCtx.scale(fishDir, 1);
+        sceneCtx.rotate(fishTilt);
+
+        // Flowing forked tail fin
+        const tailWag = Math.sin(fishPhase * (isJumping ? 18 : 9 + idx * 2)) * 2.1;
+        sceneCtx.beginPath();
+        sceneCtx.moveTo(-f.rx * 0.85, 0);
+        sceneCtx.quadraticCurveTo(-f.rx * 1.35, -f.ry * 0.95 + tailWag * 0.5, -f.rx * 1.62, -f.ry * 0.8 + tailWag * 0.65);
+        sceneCtx.lineTo(-f.rx * 1.28, tailWag * 0.35);
+        sceneCtx.quadraticCurveTo(-f.rx * 1.35, f.ry * 0.95 + tailWag * 0.5, -f.rx * 1.62, f.ry * 0.8 + tailWag * 0.65);
+        sceneCtx.closePath();
+        sceneCtx.fillStyle = f.tailColor;
+        sceneCtx.fill();
+
+        // Dorsal arch fin
+        sceneCtx.beginPath();
+        sceneCtx.moveTo(-f.rx * 0.28, -f.ry * 0.82);
+        sceneCtx.quadraticCurveTo(f.rx * 0.08, -f.ry * 1.65, f.rx * 0.44, -f.ry * 0.72);
+        sceneCtx.closePath();
+        sceneCtx.fillStyle = f.finColor;
+        sceneCtx.fill();
+
+        // Ventral pectoral fin
+        sceneCtx.beginPath();
+        sceneCtx.moveTo(f.rx * 0.1, f.ry * 0.45);
+        sceneCtx.quadraticCurveTo(-f.rx * 0.25, f.ry * 1.25, -f.rx * 0.45, f.ry * 0.65);
+        sceneCtx.closePath();
+        sceneCtx.fillStyle = f.finColor;
+        sceneCtx.fill();
+
+        // Vibrant multi-stop colorful fish body (full strong opacity)
+        const bodyGrad = sceneCtx.createLinearGradient(-f.rx, -f.ry, f.rx, f.ry);
+        bodyGrad.addColorStop(0, f.bodyStops[0]);
+        bodyGrad.addColorStop(0.54, f.bodyStops[1]);
+        bodyGrad.addColorStop(1, f.bodyStops[2]);
+        sceneCtx.beginPath();
+        sceneCtx.ellipse(0, 0, f.rx, f.ry, 0, 0, Math.PI * 2);
+        sceneCtx.fillStyle = bodyGrad;
+        sceneCtx.fill();
+
+        // Subtle Koi/tropic accent marking along flank
+        sceneCtx.beginPath();
+        sceneCtx.ellipse(-f.rx * 0.16, -f.ry * 0.12, f.rx * 0.26, f.ry * 0.42, 0.35, 0, Math.PI * 2);
+        sceneCtx.fillStyle = f.stripeColor;
+        sceneCtx.globalAlpha = 0.55;
+        sceneCtx.fill();
+        sceneCtx.globalAlpha = 1;
+
+        // Crisp eye with tiny glint
+        sceneCtx.beginPath();
+        sceneCtx.arc(f.rx * 0.54, -f.ry * 0.22, Math.max(0.85, f.ry * 0.22), 0, Math.PI * 2);
+        sceneCtx.fillStyle = '#0B1F1A';
+        sceneCtx.fill();
+        sceneCtx.beginPath();
+        sceneCtx.arc(f.rx * 0.58, -f.ry * 0.28, Math.max(0.35, f.ry * 0.08), 0, Math.PI * 2);
+        sceneCtx.fillStyle = '#FFFFFF';
+        sceneCtx.fill();
+
+        sceneCtx.restore();
+      }
+
+      // Periodically spawn playful underwater oxygen bubbles & gentle surface nibbles
+      if (!reducedMotion && bubbleTimer > (hoverState.intensity > 0.2 ? 0.38 : 0.72)) {
+        bubbleTimer = 0;
+        const host = fishPositions[Math.floor((simTime * 3) % fishPositions.length)];
+        if (host && !host.jumping) {
+          bubbles.push({
+            x: host.x,
+            y: host.y,
+            vx: (Math.sin(simTime * 11) - 0.2) * 8,
+            vy: -14 - (simTime % 6),
+            radius: 0.9 + (simTime % 0.9),
+            life: 0,
+            maxLife: 1.05,
+          });
         }
       }
-      wasJumping = isJumping;
-
-      const surfaceYAtFish = getWaveY(fishX);
-      const fishY = surfaceYAtFish + 2.2 - jumpOffset;
-
-      ctx.save();
-      ctx.translate(fishX, fishY);
-      ctx.scale(fishDir, 1);
-      ctx.rotate(fishTilt);
-
-      // Tail fin
-      const tailWag = Math.sin(fishPhase * (isJumping ? 16 : 8)) * 1.6;
-      ctx.beginPath();
-      ctx.moveTo(-6.6, 0);
-      ctx.lineTo(-11.8, -3.4 + tailWag * 0.55);
-      ctx.lineTo(-10.5, tailWag * 0.45);
-      ctx.lineTo(-11.8, 3.4 + tailWag * 0.55);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(138, 224, 255, 0.98)';
-      ctx.fill();
-
-      // Dorsal arch fin
-      ctx.beginPath();
-      ctx.moveTo(-2.2, -3.1);
-      ctx.quadraticCurveTo(0.8, -6.5, 3.4, -2.8);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(208, 168, 78, 0.98)';
-      ctx.fill();
-
-      // Streamlined tiny fish body — strong solid luminance
-      const bodyGrad = ctx.createLinearGradient(-7, -4, 7.5, 4);
-      bodyGrad.addColorStop(0, '#5AD2FF');
-      bodyGrad.addColorStop(0.55, '#9EE8FF');
-      bodyGrad.addColorStop(1, '#D1A94E');
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 7.4, 3.7, 0, 0, Math.PI * 2);
-      ctx.fillStyle = bodyGrad;
-      ctx.fill();
-
-      // Crisp eye dot
-      ctx.beginPath();
-      ctx.arc(3.9, -0.8, 0.95, 0, Math.PI * 2);
-      ctx.fillStyle = '#0B1F1A';
-      ctx.fill();
-      ctx.restore();
+      if (!reducedMotion && nibbleTimer > 3.6) {
+        nibbleTimer = 0;
+        const nibbler = fishPositions[1] ?? fishPositions[0];
+        if (nibbler && !nibbler.jumping) {
+          ripples.push({
+            x: nibbler.x,
+            y: getWaveY(nibbler.x),
+            rx: 2,
+            maxRx: 14,
+            alpha: 0.75,
+          });
+        }
+      }
 
       // 3) Sloping flowing water track: strong opacity on the left under Hydrova, fading smoothly toward the right tail
-      ctx.beginPath();
-      ctx.moveTo(0, height);
+      sceneCtx.beginPath();
+      sceneCtx.moveTo(0, height);
       for (let px = 0; px <= width; px += 3) {
-        ctx.lineTo(px, getWaveY(px));
+        sceneCtx.lineTo(px, getWaveY(px));
       }
-      ctx.lineTo(width, height);
-      ctx.closePath();
+      sceneCtx.lineTo(width, height);
+      sceneCtx.closePath();
 
-      // Horizontal gradient controls strong-left -> fade-right opacity along the water track
-      const waterGrad = ctx.createLinearGradient(0, 0, width, 0);
+      const waterGrad = sceneCtx.createLinearGradient(0, 0, width, 0);
       if (darkBg) {
-        waterGrad.addColorStop(0, 'rgba(0, 134, 255, 0.78)');
-        waterGrad.addColorStop(0.36, 'rgba(0, 122, 248, 0.74)');
-        waterGrad.addColorStop(0.68, 'rgba(0, 108, 232, 0.36)');
+        waterGrad.addColorStop(0, 'rgba(0, 134, 255, 0.7)');
+        waterGrad.addColorStop(0.36, 'rgba(0, 122, 248, 0.65)');
+        waterGrad.addColorStop(0.68, 'rgba(0, 108, 232, 0.34)');
         waterGrad.addColorStop(0.96, 'rgba(0, 96, 218, 0)');
       } else {
-        waterGrad.addColorStop(0, 'rgba(0, 128, 255, 0.72)');
-        waterGrad.addColorStop(0.36, 'rgba(0, 118, 242, 0.68)');
-        waterGrad.addColorStop(0.68, 'rgba(0, 104, 226, 0.32)');
+        waterGrad.addColorStop(0, 'rgba(0, 128, 255, 0.64)');
+        waterGrad.addColorStop(0.36, 'rgba(0, 118, 242, 0.58)');
+        waterGrad.addColorStop(0.68, 'rgba(0, 104, 226, 0.3)');
         waterGrad.addColorStop(0.96, 'rgba(0, 92, 212, 0)');
       }
-      ctx.fillStyle = waterGrad;
-      ctx.fill();
+      sceneCtx.fillStyle = waterGrad;
+      sceneCtx.fill();
 
-      // Bright surface wave crest that also fades cleanly toward the right end
-      ctx.beginPath();
+      // Bright surface wave crest fading cleanly toward the right end
+      sceneCtx.beginPath();
       for (let px = 0; px <= width; px += 3) {
         const py = getWaveY(px);
-        if (px === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        if (px === 0) sceneCtx.moveTo(px, py);
+        else sceneCtx.lineTo(px, py);
       }
-      const crestGrad = ctx.createLinearGradient(0, 0, width, 0);
+      const crestGrad = sceneCtx.createLinearGradient(0, 0, width, 0);
       const crestBoost = hoverState.intensity * 0.14;
       if (darkBg) {
-        crestGrad.addColorStop(0, `rgba(128, 224, 255, ${Math.min(1, 0.88 + crestBoost)})`);
-        crestGrad.addColorStop(0.38, `rgba(92, 208, 255, ${Math.min(1, 0.84 + crestBoost)})`);
-        crestGrad.addColorStop(0.72, 'rgba(56, 188, 255, 0.38)');
+        crestGrad.addColorStop(0, `rgba(128, 224, 255, ${Math.min(1, 0.9 + crestBoost)})`);
+        crestGrad.addColorStop(0.38, `rgba(92, 208, 255, ${Math.min(1, 0.85 + crestBoost)})`);
+        crestGrad.addColorStop(0.72, 'rgba(56, 188, 255, 0.42)');
         crestGrad.addColorStop(0.97, 'rgba(56, 188, 255, 0)');
       } else {
-        crestGrad.addColorStop(0, `rgba(0, 118, 248, ${Math.min(1, 0.86 + crestBoost)})`);
-        crestGrad.addColorStop(0.38, `rgba(0, 110, 242, ${Math.min(1, 0.8 + crestBoost)})`);
-        crestGrad.addColorStop(0.72, 'rgba(0, 100, 228, 0.35)');
+        crestGrad.addColorStop(0, `rgba(0, 118, 248, ${Math.min(1, 0.88 + crestBoost)})`);
+        crestGrad.addColorStop(0.38, `rgba(0, 110, 242, ${Math.min(1, 0.82 + crestBoost)})`);
+        crestGrad.addColorStop(0.72, 'rgba(0, 100, 228, 0.38)');
         crestGrad.addColorStop(0.97, 'rgba(0, 96, 218, 0)');
       }
-      ctx.strokeStyle = crestGrad;
-      ctx.lineWidth = 1.65;
-      ctx.stroke();
+      sceneCtx.strokeStyle = crestGrad;
+      sceneCtx.lineWidth = 1.65;
+      sceneCtx.stroke();
 
-      // 4) Splash droplets
+      // 4) Expanding surface ripples, rising bubbles, and splash droplets
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.rx += 26 * dt;
+        r.alpha -= 1.3 * dt;
+        if (r.alpha <= 0.02 || r.rx >= r.maxRx) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        sceneCtx.beginPath();
+        sceneCtx.ellipse(r.x, getWaveY(r.x), r.rx, 1.8, 0, 0, Math.PI * 2);
+        sceneCtx.strokeStyle = `rgba(165, 236, 255, ${r.alpha})`;
+        sceneCtx.lineWidth = 1.0;
+        sceneCtx.stroke();
+      }
+
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.life += dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        const surfY = getWaveY(b.x);
+        if (b.life >= b.maxLife || b.y <= surfY) {
+          bubbles.splice(i, 1);
+          continue;
+        }
+        const fadeOut = Math.max(0, 1 - b.life / b.maxLife);
+        sceneCtx.beginPath();
+        sceneCtx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        sceneCtx.strokeStyle = `rgba(205, 245, 255, ${fadeOut * 0.85})`;
+        sceneCtx.lineWidth = 0.85;
+        sceneCtx.stroke();
+      }
+
       for (let i = droplets.length - 1; i >= 0; i--) {
         const p = droplets[i];
         p.life += dt;
@@ -362,15 +606,56 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
           droplets.splice(i, 1);
           continue;
         }
-        p.vy += 125 * dt;
+        p.vy += 128 * dt;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
         const alpha = 1 - p.life / p.maxLife;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.25, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(148, 232, 255, ${alpha * 0.96})`;
-        ctx.fill();
+        sceneCtx.beginPath();
+        sceneCtx.arc(p.x, p.y, 1.3, 0, Math.PI * 2);
+        sceneCtx.fillStyle = `rgba(148, 232, 255, ${alpha * 0.96})`;
+        sceneCtx.fill();
       }
+
+      // 5) Canvas-native center-peaked radial blur centered on 'r' in "Hydrova" (no rectangular/whitish CSS box)
+      blurCtx.setTransform(1, 0, 0, 1, 0, 0);
+      blurCtx.clearRect(0, 0, blurCanvas.width, blurCanvas.height);
+      blurCtx.filter = `blur(${3.2 * dpr}px)`;
+      blurCtx.drawImage(sceneCanvas, 0, 0);
+      blurCtx.filter = 'none';
+
+      const drawRadialMask = (targetCtx: CanvasRenderingContext2D, compositeMode: GlobalCompositeOperation) => {
+        targetCtx.save();
+        targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        targetCtx.globalCompositeOperation = compositeMode;
+        targetCtx.translate(blurCenterX, blurCenterY);
+        targetCtx.scale(1, blurRadiusY / blurRadiusX);
+        const g = targetCtx.createRadialGradient(0, 0, 0, 0, 0, blurRadiusX);
+        // Maximum blur at center 'r', smoothing & gently reducing outward while retained across ~85% of the text
+        g.addColorStop(0, 'rgba(0, 0, 0, 0.94)');
+        g.addColorStop(0.22, 'rgba(0, 0, 0, 0.82)');
+        g.addColorStop(0.45, 'rgba(0, 0, 0, 0.62)');
+        g.addColorStop(0.68, 'rgba(0, 0, 0, 0.36)');
+        g.addColorStop(0.84, 'rgba(0, 0, 0, 0.14)');
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        targetCtx.fillStyle = g;
+        targetCtx.fillRect(-blurRadiusX, -blurRadiusX, blurRadiusX * 2, blurRadiusX * 2);
+        targetCtx.restore();
+      };
+
+      maskedBlurCtx.setTransform(1, 0, 0, 1, 0, 0);
+      maskedBlurCtx.clearRect(0, 0, maskedBlurCanvas.width, maskedBlurCanvas.height);
+      maskedBlurCtx.globalCompositeOperation = 'source-over';
+      maskedBlurCtx.drawImage(blurCanvas, 0, 0);
+      drawRadialMask(maskedBlurCtx, 'destination-in');
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(sceneCanvas, 0, 0);
+      drawRadialMask(ctx, 'destination-out');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(maskedBlurCanvas, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
 
       rafId = window.requestAnimationFrame(render);
     };
@@ -383,42 +668,27 @@ export function HydrovaTabAquascape({ headerRef, isOverDarkBg }: HydrovaTabAquas
       header.removeEventListener('pointermove', onPointerMove);
       header.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [headerRef]);
+  }, [headerRef, brandRef]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="pointer-events-none absolute left-0 inset-y-0 w-[265px] sm:w-[290px] z-0"
+      className="pointer-events-none absolute left-0 inset-y-0 w-[275px] sm:w-[300px] z-0"
       aria-hidden="true"
     />
   );
 }
 
 export const HydrovaBrandButton = forwardRef<HTMLButtonElement, HydrovaBrandButtonProps>(
-  function HydrovaBrandButton({ isOverDarkBg, onClick }, forwardedRef) {
+  function HydrovaBrandButton({ onClick }, forwardedRef) {
     return (
       <button
         ref={forwardedRef}
         type="button"
         onClick={onClick}
-        className={`relative z-10 inline-flex items-center justify-center py-1 px-1.5 -mx-1.5 font-serif text-xl tracking-tight whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
-          isOverDarkBg ? 'text-[var(--cream)]' : 'text-[var(--ink)]'
-        }`}
+        className="relative z-10 inline-flex items-center justify-center py-1 px-1.5 -mx-1.5 font-serif text-xl tracking-tight whitespace-nowrap shrink-0 cursor-pointer text-white"
       >
-        {/* Minimal gently fading blur directly behind Hydrova text */}
-        <span
-          className="pointer-events-none absolute -inset-x-2 -inset-y-1 z-0"
-          aria-hidden="true"
-          style={{
-            backdropFilter: 'blur(2px)',
-            WebkitBackdropFilter: 'blur(2px)',
-            maskImage:
-              'radial-gradient(ellipse 76% 68% at 50% 50%, rgba(0,0,0,0.88) 18%, rgba(0,0,0,0.4) 52%, transparent 92%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 76% 68% at 50% 50%, rgba(0,0,0,0.88) 18%, rgba(0,0,0,0.4) 52%, transparent 92%)',
-          }}
-        />
-        <span className="relative z-10">Hydrova</span>
+        <span className="relative z-10 drop-shadow-[0_1px_3px_rgba(11,31,26,0.42)]">Hydrova</span>
       </button>
     );
   }

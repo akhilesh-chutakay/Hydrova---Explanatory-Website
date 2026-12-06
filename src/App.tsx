@@ -130,6 +130,7 @@ export default function App() {
   // Scrollytelling state
   const [heroStageProgress, setHeroStageProgress] = useState(0);
   const [activeHorizontalPanel, setActiveHorizontalPanel] = useState(0);
+  const [horizScrollZone, setHorizScrollZone] = useState<'before' | 'inside' | 'past'>('before');
   const [isOverLightSurface, setIsOverLightSurface] = useState(false);
   const [isDockOverLightSurface, setIsDockOverLightSurface] = useState(false);
   const [navItemDark, setNavItemDark] = useState<Record<NavItemKey, boolean>>(DEFAULT_NAV_DARK);
@@ -345,6 +346,21 @@ export default function App() {
         setHeroStageProgress(nextProgress);
       }
 
+      const horizEl = horizontalTrackRef.current;
+      if (horizEl) {
+        const hRect = horizEl.getBoundingClientRect();
+        const vh = Math.max(1, window.innerHeight);
+        const nextZone: 'before' | 'inside' | 'past' =
+          hRect.top <= vh * 0.45
+            ? hRect.bottom <= vh * 0.55
+              ? 'past'
+              : 'inside'
+            : 'before';
+        setHorizScrollZone((prev) => (prev === nextZone ? prev : nextZone));
+      } else {
+        setHorizScrollZone('before');
+      }
+
       sampleAdaptiveSurfaces();
     };
 
@@ -514,6 +530,17 @@ export default function App() {
       HERO_SCROLL_STAGES.length) *
     100;
 
+  const activeNavSection: 'overview' | 'automation' | 'pricing' | 'howto' | null =
+    activePage === 'how-to'
+      ? 'howto'
+      : activePage === 'home'
+        ? horizScrollZone === 'before'
+          ? 'overview'
+          : horizScrollZone === 'past' || activeHorizontalPanel >= 3
+            ? 'pricing'
+            : 'automation'
+        : null;
+
   return (
     <div className="min-h-screen bg-[var(--cream)] text-[var(--ink)] flex flex-col">
       {/* Curved Floating Liquid Glass Tab Bar aligned on unified max-w-7xl grid */}
@@ -543,12 +570,12 @@ export default function App() {
 
             <HydrovaTabAquascape
               headerRef={headerPillRef}
+              brandRef={brandRef}
               isOverDarkBg={navItemDark.brand}
             />
 
             <HydrovaBrandButton
               ref={brandRef}
-              isOverDarkBg={navItemDark.brand}
               onClick={() => navigateTo('home', 'top')}
             />
 
@@ -560,11 +587,11 @@ export default function App() {
                 ref={overviewRef}
                 type="button"
                 onClick={() => navigateTo('home', 'top')}
-                aria-current={activePage === 'home' ? 'page' : undefined}
+                aria-current={activeNavSection === 'overview' ? 'page' : undefined}
                 className={`transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
                   navItemDark.overview ? 'text-[var(--cream)]' : 'text-[var(--ink)]'
                 } ${
-                  activePage === 'home'
+                  activeNavSection === 'overview'
                     ? navItemDark.overview
                       ? 'underline decoration-[var(--accent-gold)]'
                       : 'underline decoration-[var(--green-700)]'
@@ -577,8 +604,15 @@ export default function App() {
                 ref={automationRef}
                 type="button"
                 onClick={() => navigateTo('home', 'automation')}
-                className={`transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4 opacity-90 hover:opacity-100 ${
+                aria-current={activeNavSection === 'automation' ? 'page' : undefined}
+                className={`transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
                   navItemDark.automation ? 'text-[var(--cream)]' : 'text-[var(--ink)]'
+                } ${
+                  activeNavSection === 'automation'
+                    ? navItemDark.automation
+                      ? 'underline decoration-[var(--accent-gold)]'
+                      : 'underline decoration-[var(--green-700)]'
+                    : 'opacity-90 hover:opacity-100 hover:underline'
                 }`}
               >
                 {copy.nav.whatItRuns}
@@ -587,8 +621,15 @@ export default function App() {
                 ref={pricingRef}
                 type="button"
                 onClick={() => navigateTo('home', 'pricing')}
-                className={`transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer hover:underline underline-offset-4 opacity-90 hover:opacity-100 ${
+                aria-current={activeNavSection === 'pricing' ? 'page' : undefined}
+                className={`transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
                   navItemDark.pricing ? 'text-[var(--cream)]' : 'text-[var(--ink)]'
+                } ${
+                  activeNavSection === 'pricing'
+                    ? navItemDark.pricing
+                      ? 'underline decoration-[var(--accent-gold)]'
+                      : 'underline decoration-[var(--green-700)]'
+                    : 'opacity-90 hover:opacity-100 hover:underline'
                 }`}
               >
                 {copy.nav.pricing}
@@ -597,11 +638,11 @@ export default function App() {
                 ref={howToRef}
                 type="button"
                 onClick={() => navigateTo('how-to')}
-                aria-current={activePage === 'how-to' ? 'page' : undefined}
+                aria-current={activeNavSection === 'howto' ? 'page' : undefined}
                 className={`transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer underline-offset-4 ${
                   navItemDark.howto ? 'text-[var(--cream)]' : 'text-[var(--ink)]'
                 } ${
-                  activePage === 'how-to'
+                  activeNavSection === 'howto'
                     ? navItemDark.howto
                       ? 'underline decoration-[var(--accent-gold)]'
                       : 'underline decoration-[var(--green-700)]'
