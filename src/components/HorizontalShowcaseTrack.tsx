@@ -32,6 +32,24 @@ function mapTrackToSlideProgress(raw: number): number {
 // Target raw progress centers for jumping cleanly into each panel
 export const PANEL_JUMP_PROGRESS = [0.04, 0.29, 0.55, 0.80] as const;
 
+const RAMPS = [
+  { pairIndex: 0, start: 0.08, end: 0.24 },
+  { pairIndex: 1, start: 0.34, end: 0.50 },
+  { pairIndex: 2, start: 0.60, end: 0.76 },
+] as const;
+
+function getRampState(raw: number): { pairIndex: number; localT: number } | null {
+  for (const r of RAMPS) {
+    if (raw > r.start && raw < r.end) {
+      return {
+        pairIndex: r.pairIndex,
+        localT: (raw - r.start) / (r.end - r.start),
+      };
+    }
+  }
+  return null;
+}
+
 export function HorizontalShowcaseTrack({
   copy,
   onNavigatePage,
@@ -46,11 +64,68 @@ export function HorizontalShowcaseTrack({
   const exitChargeRef = useRef(0);
   const decayTimerRef = useRef<number | null>(null);
   const snappingExitRef = useRef(false);
+  const autoSnappingRef = useRef(false);
+  const snapResetTimerRef = useRef<number | null>(null);
+  const idleSnapTimerRef = useRef<number | null>(null);
+  const lastRawRef = useRef(0);
+  const scrollDirRef = useRef<1 | -1>(1);
+  const pointerDownRef = useRef(false);
 
   const panelCount = 4;
 
+  const snapToPanelIndex = (panelIdx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const clampedIdx = Math.max(0, Math.min(panelCount - 1, panelIdx));
+    const stickyHeight = Math.max(1, window.innerHeight);
+    const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
+    const trackTop = el.getBoundingClientRect().top + window.scrollY;
+    const targetY = trackTop + PANEL_JUMP_PROGRESS[clampedIdx] * maxScroll;
+
+    autoSnappingRef.current = true;
+    if (snapResetTimerRef.current) window.clearTimeout(snapResetTimerRef.current);
+    snapResetTimerRef.current = window.setTimeout(() => {
+      autoSnappingRef.current = false;
+    }, 850);
+
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    const onPointerDown = () => {
+      pointerDownRef.current = true;
+    };
+    const onPointerUp = () => {
+      pointerDownRef.current = false;
+    };
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+    };
+  }, []);
+
   useEffect(() => {
     let rafId = 0;
+
+    const tryIdleSnap = () => {
+      if (autoSnappingRef.current || snappingExitRef.current || pointerDownRef.current) return;
+      const el = trackRef.current;
+      if (!el) return;
+      const stickyHeight = Math.max(1, window.innerHeight);
+      const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
+      const rect = el.getBoundingClientRect();
+      if (rect.top > 0 || rect.bottom < stickyHeight) return;
+
+      const scrolled = Math.max(0, -rect.top);
+      const clamped = Math.max(0, Math.min(1, scrolled / maxScroll));
+      const ramp = getRampState(clamped);
+      if (!ramp) return;
+
+      const targetIdx = ramp.localT >= 0.5 ? ramp.pairIndex + 1 : ramp.pairIndex;
+      snapToPanelIndex(targetIdx);
+    };
 
     const update = () => {
       rafId = 0;
@@ -61,7 +136,35 @@ export function HorizontalShowcaseTrack({
       const rect = el.getBoundingClientRect();
       const scrolled = Math.max(0, -rect.top);
       const clamped = Math.max(0, Math.min(1, scrolled / maxScroll));
+
+      if (clamped !== lastRawRef.current) {
+        scrollDirRef.current = clamped > lastRawRef.current ? 1 : -1;
+        lastRawRef.current = clamped;
+      }
+
       setRawProgress(clamped);
+
+      // Inside active sticky track: enforce >85% auto-snap and never stop in the middle
+      if (rect.top <= 0 && rect.bottom >= stickyHeight && !autoSnappingRef.current && !snappingExitRef.current) {
+        const ramp = getRampState(clamped);
+        if (ramp) {
+          if (scrollDirRef.current > 0 && ramp.localT >= 0.85) {
+            if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
+            snapToPanelIndex(ramp.pairIndex + 1);
+            return;
+          }
+          if (scrollDirRef.current < 0 && ramp.localT <= 0.15) {
+            if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
+            snapToPanelIndex(ramp.pairIndex);
+            return;
+          }
+
+          if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
+          idleSnapTimerRef.current = window.setTimeout(tryIdleSnap, 110);
+        } else if (idleSnapTimerRef.current) {
+          window.clearTimeout(idleSnapTimerRef.current);
+        }
+      }
     };
 
     const schedule = () => {
@@ -72,15 +175,19 @@ export function HorizontalShowcaseTrack({
 
     update();
     window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('scrollend', tryIdleSnap, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
+      if (snapResetTimerRef.current) window.clearTimeout(snapResetTimerRef.current);
       window.removeEventListener('scroll', schedule);
+      window.removeEventListener('scrollend', tryIdleSnap);
       window.removeEventListener('resize', schedule);
     };
   }, [trackRef]);
 
-  // Tactile scroll resistance gate at Pricing before releasing downward to the footer
+  // Tactile scroll resistance gate at Pricing before snapping cleanly downward to the footer
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       if (snappingExitRef.current) return;
@@ -102,14 +209,19 @@ export function HorizontalShowcaseTrack({
 
         if (decayTimerRef.current) window.clearTimeout(decayTimerRef.current);
 
-        if (nextCharge >= 1) {
+        // Snap automatically past Pricing to Footer once exit push exceeds 85%
+        if (nextCharge >= 0.85) {
           snappingExitRef.current = true;
           exitChargeRef.current = 0;
           setExitCharge(0);
-          window.scrollTo({ top: trackExitY + 40, behavior: 'smooth' });
+          const footerTarget = Math.min(
+            document.documentElement.scrollHeight - window.innerHeight,
+            trackExitY + 500
+          );
+          window.scrollTo({ top: footerTarget, behavior: 'smooth' });
           window.setTimeout(() => {
             snappingExitRef.current = false;
-          }, 800);
+          }, 750);
           return;
         }
 
@@ -150,17 +262,11 @@ export function HorizontalShowcaseTrack({
   }, [slideProgress, activePanelIndex]);
 
   const jumpToPanel = (panelIdx: number) => {
-    const el = trackRef.current;
-    if (!el) return;
     snappingExitRef.current = true;
     window.setTimeout(() => {
       snappingExitRef.current = false;
-    }, 800);
-    const stickyHeight = Math.max(1, window.innerHeight);
-    const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
-    const trackTop = el.getBoundingClientRect().top + window.scrollY;
-    const targetY = trackTop + PANEL_JUMP_PROGRESS[panelIdx] * maxScroll;
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }, 650);
+    snapToPanelIndex(panelIdx);
   };
 
   const p1 = copy.panels.panel1;

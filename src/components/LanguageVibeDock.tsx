@@ -197,7 +197,7 @@ export function LanguageVibeDock({
         <div ref={rootRef} data-vibe-dock className="pointer-events-auto relative inline-block">
           {open && (
             <div
-              className={`absolute bottom-15 left-0 w-76 squircle-popup p-4 transition-all ${popupGlassClass}`}
+              className={`absolute bottom-15 left-0 w-76 squircle-popup overflow-hidden p-4 transition-all ${popupGlassClass}`}
               role="dialog"
               aria-label="Tone and language selector"
             >
@@ -226,7 +226,7 @@ export function LanguageVibeDock({
                           onChangeVibe(opt.key);
                           if (lang !== 'en') onChangeLang('en');
                         }}
-                        className={`text-left squircle-inner px-3 py-2.5 text-xs transition-colors cursor-pointer ${
+                        className={`text-left squircle-popup-inner px-3 py-2.5 text-xs transition-colors cursor-pointer ${
                           active
                             ? itemDark
                               ? 'bg-[#f7f5ef] text-[#0d2017]'
@@ -282,7 +282,7 @@ export function LanguageVibeDock({
                         }}
                         type="button"
                         onClick={() => onChangeLang(opt.key)}
-                        className={`flex items-center justify-between squircle-btn px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                        className={`flex items-center justify-between squircle-popup-btn px-2.5 py-2 text-xs transition-colors cursor-pointer ${
                           active
                             ? itemDark
                               ? 'bg-white/22 font-semibold text-[#f7f5ef]'
@@ -308,7 +308,7 @@ export function LanguageVibeDock({
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-label="Change voice style or language"
-            className={`w-12 h-12 squircle-inner flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${triggerGlassClass}`}
+            className={`relative w-12 h-12 squircle-inner overflow-hidden flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${triggerGlassClass}`}
           >
             <Languages className="w-5 h-5" aria-hidden="true" />
           </button>

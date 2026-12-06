@@ -72,7 +72,7 @@ export function PublicationDossierDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-2xl h-full bg-[#fcfbf7] text-[#13231a] border-l border-[#13231a]/15 overflow-y-auto shadow-2xl flex flex-col sm:rounded-l-[36px] squircle">
+      <div className="relative w-full max-w-2xl h-full bg-[#fcfbf7] text-[#13231a] border-l border-[#13231a]/15 overflow-y-auto shadow-2xl flex flex-col sm:rounded-l-3xl">
         {/* Top Bar */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#13231a]/10 bg-[#fcfbf7] px-6 sm:px-8 py-4">
           <div className="text-xs font-mono text-[#466151] truncate">

@@ -341,9 +341,87 @@ export default function App() {
     };
   }, [activePage, activeHorizontalPanel, lang, vibe]);
 
-  // Tactile scroll resistance gate between 3D Stage 07 and the Horizontal Showcase
+  // Tactile scroll resistance gate + >85% auto-snap between 3D Stage 07 and Horizontal Showcase
   useEffect(() => {
     if (activePage !== 'home') return;
+
+    let boundaryIdleTimer: number | null = null;
+    let lastY = window.scrollY;
+    let scrollDir: 1 | -1 = 1;
+    let isPointerDown = false;
+
+    const onPointerDown = () => {
+      isPointerDown = true;
+    };
+    const onPointerUp = () => {
+      isPointerDown = false;
+    };
+
+    const snapBoundaryIfMid = () => {
+      if (collabOpen || activePublication || snappingRef.current || isPointerDown) return;
+      const trackEl = heroTrackRef.current;
+      const horizEl = horizontalTrackRef.current;
+      if (!trackEl || !horizEl) return;
+
+      const maxScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+      const resistanceStartY = maxScroll * STAGE_PROGRESS_SHARE;
+      const horizTopY = horizEl.getBoundingClientRect().top + window.scrollY;
+      const y = window.scrollY;
+
+      if (y > resistanceStartY + 12 && y < horizTopY - 12) {
+        const fraction = (y - resistanceStartY) / Math.max(1, horizTopY - resistanceStartY);
+        const targetY = fraction >= 0.5 ? horizTopY : resistanceStartY;
+        snappingRef.current = true;
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
+        window.setTimeout(() => {
+          snappingRef.current = false;
+        }, 650);
+      }
+    };
+
+    const onScrollBoundaryCheck = () => {
+      const y = window.scrollY;
+      if (y !== lastY) {
+        scrollDir = y > lastY ? 1 : -1;
+        lastY = y;
+      }
+      if (collabOpen || activePublication || snappingRef.current) return;
+
+      const trackEl = heroTrackRef.current;
+      const horizEl = horizontalTrackRef.current;
+      if (!trackEl || !horizEl) return;
+
+      const maxScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+      const resistanceStartY = maxScroll * STAGE_PROGRESS_SHARE;
+      const horizTopY = horizEl.getBoundingClientRect().top + window.scrollY;
+
+      if (y > resistanceStartY + 12 && y < horizTopY - 12) {
+        const fraction = (y - resistanceStartY) / Math.max(1, horizTopY - resistanceStartY);
+        if (scrollDir > 0 && fraction >= 0.85) {
+          if (boundaryIdleTimer) window.clearTimeout(boundaryIdleTimer);
+          snappingRef.current = true;
+          window.scrollTo({ top: horizTopY, behavior: 'smooth' });
+          window.setTimeout(() => {
+            snappingRef.current = false;
+          }, 650);
+          return;
+        }
+        if (scrollDir < 0 && fraction <= 0.15) {
+          if (boundaryIdleTimer) window.clearTimeout(boundaryIdleTimer);
+          snappingRef.current = true;
+          window.scrollTo({ top: resistanceStartY, behavior: 'smooth' });
+          window.setTimeout(() => {
+            snappingRef.current = false;
+          }, 650);
+          return;
+        }
+
+        if (boundaryIdleTimer) window.clearTimeout(boundaryIdleTimer);
+        boundaryIdleTimer = window.setTimeout(snapBoundaryIfMid, 115);
+      } else if (boundaryIdleTimer) {
+        window.clearTimeout(boundaryIdleTimer);
+      }
+    };
 
     const onWheel = (e: WheelEvent) => {
       if (collabOpen || activePublication || snappingRef.current) return;
@@ -367,14 +445,14 @@ export default function App() {
           window.clearTimeout(decayTimerRef.current);
         }
 
-        if (nextCharge >= 1) {
+        if (nextCharge >= 0.85) {
           snappingRef.current = true;
           wheelChargeRef.current = 0;
           setWheelCharge(0);
           window.scrollTo({ top: horizTopY, behavior: 'smooth' });
           window.setTimeout(() => {
             snappingRef.current = false;
-          }, 850);
+          }, 750);
           return;
         }
 
@@ -388,10 +466,19 @@ export default function App() {
       }
     };
 
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('scroll', onScrollBoundaryCheck, { passive: true });
+    window.addEventListener('scrollend', snapBoundaryIfMid, { passive: true });
     window.addEventListener('wheel', onWheel, { passive: false });
     return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('scroll', onScrollBoundaryCheck);
+      window.removeEventListener('scrollend', snapBoundaryIfMid);
       window.removeEventListener('wheel', onWheel);
       if (decayTimerRef.current) window.clearTimeout(decayTimerRef.current);
+      if (boundaryIdleTimer) window.clearTimeout(boundaryIdleTimer);
     };
   }, [activePage, collabOpen, activePublication]);
 
