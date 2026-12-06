@@ -1,0 +1,328 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { CheckCircle2, X } from 'lucide-react';
+
+export type CollaborationTrack =
+  | 'Farm AI Deployment & Onboarding'
+  | 'Institutional & University Research'
+  | 'Joint Experimental Trial'
+  | 'Paper or Dataset Submission'
+  | 'Engineering & AI Collaboration';
+
+interface CollaborationDrawerProps {
+  open: boolean;
+  initialTrack?: CollaborationTrack;
+  onClose: () => void;
+}
+
+const TRACKS: CollaborationTrack[] = [
+  'Farm AI Deployment & Onboarding',
+  'Institutional & University Research',
+  'Joint Experimental Trial',
+  'Paper or Dataset Submission',
+  'Engineering & AI Collaboration',
+];
+
+export function CollaborationDrawer({
+  open,
+  initialTrack = 'Farm AI Deployment & Onboarding',
+  onClose,
+}: CollaborationDrawerProps) {
+  const [track, setTrack] = useState<CollaborationTrack>(initialTrack);
+  const [name, setName] = useState('');
+  const [institution, setInstitution] = useState('');
+  const [email, setEmail] = useState('');
+  const [discipline, setDiscipline] = useState('Aquaponics & Biological Systems');
+  const [doiOrUrl, setDoiOrUrl] = useState('');
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
+  const [submittedRecord, setSubmittedRecord] = useState<{
+    track: CollaborationTrack;
+    name: string;
+    institution: string;
+    referenceId: string;
+  } | null>(null);
+
+  useEffect(() => {
+    setTrack(initialTrack);
+  }, [initialTrack, open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !institution.trim() || !email.trim() || !notes.trim()) {
+      setError('Please complete your name, affiliation, contact email, and research brief.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid institutional or work email address.');
+      return;
+    }
+    setError('');
+    setSubmittedRecord({
+      track,
+      name: name.trim(),
+      institution: institution.trim(),
+      referenceId: `HYD-RES-${String(Math.floor(1000 + Math.random() * 9000))}`,
+    });
+  };
+
+  const handleResetForm = () => {
+    setName('');
+    setInstitution('');
+    setEmail('');
+    setDoiOrUrl('');
+    setNotes('');
+    setError('');
+    setSubmittedRecord(null);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-[#08150f]/55"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="collab-drawer-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-xl h-full bg-[#fcfbf7] text-[#13231a] border-l border-[#13231a]/15 overflow-y-auto shadow-2xl flex flex-col">
+        {/* Header */}
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#13231a]/10 bg-[#fcfbf7] px-6 sm:px-8 py-4">
+          <p className="text-xs font-mono text-[#466151]">
+            Hydrova · Farm Onboarding &amp; Research
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close inquiry drawer"
+            className="rounded-lg p-2 text-[#4a5d52] hover:bg-[#efeae0] hover:text-[#13231a] transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="p-6 sm:p-8 flex-1">
+          {submittedRecord ? (
+            <div className="rounded-2xl border border-[#234e37]/25 bg-[#f7f5ef] p-6 sm:p-8 space-y-4">
+              <div className="flex items-center gap-2.5 text-[#234e37]">
+                <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+                <span className="font-mono text-xs uppercase tracking-wider">
+                  Inquiry Recorded · {submittedRecord.referenceId}
+                </span>
+              </div>
+              <h3 className="font-serif text-2xl text-[#13231a]">
+                Thank you, {submittedRecord.name}
+              </h3>
+              <p className="text-sm text-[#35473c] leading-relaxed">
+                Your <span className="font-medium text-[#13231a]">{submittedRecord.track}</span>{' '}
+                request from <span className="font-medium text-[#13231a]">{submittedRecord.institution}</span>{' '}
+                has been logged for review by the Hydrova engineering team.
+              </p>
+              <div className="pt-4 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={handleResetForm}
+                  className="rounded-lg border border-[#13231a]/18 bg-[#fcfbf7] px-4 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] cursor-pointer"
+                >
+                  Submit another inquiry
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="rounded-lg bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <h2
+                id="collab-drawer-title"
+                className="font-serif text-2xl sm:text-3xl text-[#13231a] leading-snug"
+              >
+                {track === 'Farm AI Deployment & Onboarding'
+                  ? 'Deploy Hydrova AI on your hydroponics farm'
+                  : 'Propose research collaboration or submit literature'}
+              </h2>
+              <p className="mt-2.5 text-sm text-[#35473c] leading-relaxed">
+                {track === 'Farm AI Deployment & Onboarding'
+                  ? 'Share your facility size, growing zones, and current dosing or probe setup so our engineering team can prepare your deployment plan.'
+                  : 'We welcome dialogue with aquaculture scientists, agronomists, environmental engineers, universities, and open-data researchers.'}
+              </p>
+
+              <form onSubmit={handleSubmit} className="mt-7 space-y-5" noValidate>
+                <div>
+                  <span className="block text-xs font-mono uppercase tracking-wider text-[#466151] mb-2">
+                    Collaboration Track
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {TRACKS.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setTrack(t)}
+                        className={`text-left rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer ${
+                          track === t
+                            ? 'bg-[#13231a] text-[#f7f5ef] border-[#13231a]'
+                            : 'bg-[#f7f5ef] text-[#35473c] border-[#13231a]/15 hover:text-[#13231a]'
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="collab-name"
+                      className="block text-xs font-medium text-[#13231a] mb-1.5"
+                    >
+                      Full Name
+                    </label>
+                    <input
+                      id="collab-name"
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Dr. Elena Vance"
+                      className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="collab-email"
+                      className="block text-xs font-medium text-[#13231a] mb-1.5"
+                    >
+                      Institutional Email
+                    </label>
+                    <input
+                      id="collab-email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="researcher@university.edu"
+                      className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="collab-org"
+                      className="block text-xs font-medium text-[#13231a] mb-1.5"
+                    >
+                      University, Lab, or Organization
+                    </label>
+                    <input
+                      id="collab-org"
+                      type="text"
+                      value={institution}
+                      onChange={(e) => setInstitution(e.target.value)}
+                      placeholder="Department of Biosystems Engineering"
+                      className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="collab-discipline"
+                      className="block text-xs font-medium text-[#13231a] mb-1.5"
+                    >
+                      Primary Discipline
+                    </label>
+                    <select
+                      id="collab-discipline"
+                      value={discipline}
+                      onChange={(e) => setDiscipline(e.target.value)}
+                      className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                    >
+                      <option>Aquaponics &amp; Biological Systems</option>
+                      <option>Water &amp; Environmental Engineering</option>
+                      <option>AI &amp; Autonomous Agriculture</option>
+                      <option>Aquaculture &amp; Fish Intelligence</option>
+                      <option>Crop Science &amp; Yield Optimisation</option>
+                      <option>Sustainability &amp; Farm Economics</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="collab-doi"
+                    className="block text-xs font-medium text-[#13231a] mb-1.5"
+                  >
+                    DOI, Preprint, or Repository Link (Optional)
+                  </label>
+                  <input
+                    id="collab-doi"
+                    type="url"
+                    value={doiOrUrl}
+                    onChange={(e) => setDoiOrUrl(e.target.value)}
+                    placeholder="https://doi.org/10.xxxx/..."
+                    className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm font-mono text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="collab-notes"
+                    className="block text-xs font-medium text-[#13231a] mb-1.5"
+                  >
+                    {track === 'Paper or Dataset Submission'
+                      ? 'Publication Summary & Key Findings'
+                      : 'Research Scope & Proposed Objectives'}
+                  </label>
+                  <textarea
+                    id="collab-notes"
+                    rows={4}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Describe study conditions, species/configuration focus, or collaborative trial parameters..."
+                    className="w-full rounded-lg border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2.5 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                  />
+                </div>
+
+                {error && (
+                  <p role="alert" className="text-xs font-medium text-[#9a3412]">
+                    {error}
+                  </p>
+                )}
+
+                <div className="pt-2 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="rounded-lg border border-[#13231a]/15 px-4 py-2.5 text-xs font-medium text-[#35473c] hover:text-[#13231a] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-[#13231a] px-5 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors cursor-pointer"
+                  >
+                    Submit inquiry
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

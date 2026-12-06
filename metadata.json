@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Hydrova — Autonomous Hydroponics Farm AI",
+  "description": "Hydrova is an autonomous AI operating system that automates nutrient dosing, water chemistry, canopy inspection, climate balance, and daily tasks on hydroponics farms.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

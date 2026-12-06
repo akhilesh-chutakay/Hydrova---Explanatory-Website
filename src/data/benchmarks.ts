@@ -1,0 +1,268 @@
+import type { EvidenceType } from './publications';
+
+export type BenchmarkCategory =
+  | 'Crop yield'
+  | 'Fish production'
+  | 'Water consumption'
+  | 'Nutrient recovery'
+  | 'Feed conversion'
+  | 'Energy consumption'
+  | 'Economic performance';
+
+export type SystemConfigFilter =
+  | 'All configurations'
+  | 'Coupled DWC (UVI Raft)'
+  | 'Media Bed & Hybrid'
+  | 'Decoupled (DRAPS / ASTAF-PRO)'
+  | 'Commercial Survey Aggregate';
+
+export interface BenchmarkMetric {
+  id: string;
+  category: BenchmarkCategory;
+  configuration: Exclude<SystemConfigFilter, 'All configurations'>;
+  cropFishPairing: string;
+  scale: string;
+  climateZone: string;
+  operatingModel: string;
+  metricLabel: string;
+  valueDisplay: string;
+  numericValue: number;
+  maxReference: number;
+  unit: string;
+  evidenceType: EvidenceType;
+  studyConditions: string;
+  publicationId: string;
+  sourceLabel: string;
+  publicationYear: number;
+}
+
+export const BENCHMARK_METRICS: BenchmarkMetric[] = [
+  {
+    id: 'uvi-makeup-water',
+    category: 'Water consumption',
+    configuration: 'Coupled DWC (UVI Raft)',
+    cropFishPairing: 'Nile Tilapia + Basil / Leaf Lettuce',
+    scale: 'Commercial Demo (110 m3 total / 214 m2 beds)',
+    climateZone: 'Tropical (US Virgin Islands)',
+    operatingModel: 'Continuous Staggered Coupled Loop',
+    metricLabel: 'Daily System Makeup Water Rate',
+    valueDisplay: '1.5',
+    numericValue: 1.5,
+    maxReference: 10,
+    unit: '% system vol. / day',
+    evidenceType: 'Experimental finding',
+    studyConditions: 'Outdoor commercial-scale UVI raft system; losses limited to evapotranspiration and clarifier sludge.',
+    publicationId: 'rakocy-2004',
+    sourceLabel: 'Rakocy et al.',
+    publicationYear: 2004,
+  },
+  {
+    id: 'fao-water-conservation',
+    category: 'Water consumption',
+    configuration: 'Media Bed & Hybrid',
+    cropFishPairing: 'Tilapia / Carp + Leafy Greens',
+    scale: 'Small-to-Mid Scale (FAO Guidelines)',
+    climateZone: 'Temperate to Arid',
+    operatingModel: 'Recirculating Media / DWC / NFT',
+    metricLabel: 'Freshwater Reduction vs. Soil Farming',
+    valueDisplay: '90 – 98',
+    numericValue: 94,
+    maxReference: 100,
+    unit: '% water saved',
+    evidenceType: 'Literature review',
+    studyConditions: 'FAO synthesis comparing closed-loop aquaponics recirculation against conventional open-field irrigation.',
+    publicationId: 'somerville-2014',
+    sourceLabel: 'Somerville et al. (FAO)',
+    publicationYear: 2014,
+  },
+  {
+    id: 'uvi-tilapia-fcr',
+    category: 'Feed conversion',
+    configuration: 'Coupled DWC (UVI Raft)',
+    cropFishPairing: 'Nile Tilapia (Oreochromis niloticus) + Basil',
+    scale: 'Commercial Demo (31.2 m3 rearing)',
+    climateZone: 'Tropical (US Virgin Islands)',
+    operatingModel: 'Staggered 6-Week Cohorts (32% Protein Pellet)',
+    metricLabel: 'Tilapia Feed Conversion Ratio (FCR)',
+    valueDisplay: '1.5 – 1.8',
+    numericValue: 1.65,
+    maxReference: 3.0,
+    unit: 'kg feed / kg fish gain',
+    evidenceType: 'Experimental finding',
+    studyConditions: 'Intensive floating pellet diet under staggered cohort management across 4 rearing tanks.',
+    publicationId: 'rakocy-2004',
+    sourceLabel: 'Rakocy et al.',
+    publicationYear: 2004,
+  },
+  {
+    id: 'fao-feed-ratio-leafy',
+    category: 'Nutrient recovery',
+    configuration: 'Media Bed & Hybrid',
+    cropFishPairing: 'Tilapia + Leafy Greens / Herbs',
+    scale: 'Standard Design Sizing Ratio',
+    climateZone: 'Cross-Climate Guideline',
+    operatingModel: 'Coupled Biofiltered Loop',
+    metricLabel: 'Feed-to-Canopy Ratio (Leafy Crops)',
+    valueDisplay: '40 – 50',
+    numericValue: 45,
+    maxReference: 100,
+    unit: 'g feed / m2 grow bed / day',
+    evidenceType: 'Literature review',
+    studyConditions: 'Balances ammonia excretion and nitrified nitrate load against leafy vegetable uptake capacity.',
+    publicationId: 'somerville-2014',
+    sourceLabel: 'Somerville et al. (FAO)',
+    publicationYear: 2014,
+  },
+  {
+    id: 'fao-feed-ratio-fruiting',
+    category: 'Nutrient recovery',
+    configuration: 'Media Bed & Hybrid',
+    cropFishPairing: 'Tilapia + Fruiting Crops (Tomato / Pepper)',
+    scale: 'Standard Design Sizing Ratio',
+    climateZone: 'Cross-Climate Guideline',
+    operatingModel: 'Coupled Biofiltered Loop',
+    metricLabel: 'Feed-to-Canopy Ratio (Fruiting Crops)',
+    valueDisplay: '50 – 80',
+    numericValue: 65,
+    maxReference: 100,
+    unit: 'g feed / m2 grow bed / day',
+    evidenceType: 'Literature review',
+    studyConditions: 'Higher daily feed input required to sustain flowering and fruit-set potassium/phosphorus demand.',
+    publicationId: 'somerville-2014',
+    sourceLabel: 'Somerville et al. (FAO)',
+    publicationYear: 2014,
+  },
+  {
+    id: 'wongkiew-n-retention',
+    category: 'Nutrient recovery',
+    configuration: 'Media Bed & Hybrid',
+    cropFishPairing: 'General Freshwater Finfish + Hydroponics',
+    scale: 'Multi-Study Review Synthesis',
+    climateZone: 'Global Literature Synthesis',
+    operatingModel: 'Coupled Aquaponics',
+    metricLabel: 'Feed Nitrogen Retained in Fish Biomass',
+    valueDisplay: '25 – 35',
+    numericValue: 30,
+    maxReference: 100,
+    unit: '% input N assimilated',
+    evidenceType: 'Literature review',
+    studyConditions: 'Remaining 65–75% of feed nitrogen enters dissolved excretion or organic solids available for mineralization/uptake.',
+    publicationId: 'wongkiew-2017',
+    sourceLabel: 'Wongkiew et al.',
+    publicationYear: 2017,
+  },
+  {
+    id: 'uvi-basil-yield',
+    category: 'Crop yield',
+    configuration: 'Coupled DWC (UVI Raft)',
+    cropFishPairing: 'Nile Tilapia + Sweet Basil',
+    scale: 'Commercial Demo (214 m2 DWC)',
+    climateZone: 'Tropical (US Virgin Islands)',
+    operatingModel: 'Staggered Cropping',
+    metricLabel: 'Trial Mean Basil Biomass Yield',
+    valueDisplay: '1.8 – 2.0',
+    numericValue: 1.9,
+    maxReference: 4.0,
+    unit: 'kg / m2 / cycle',
+    evidenceType: 'Experimental finding',
+    studyConditions: 'Outdoor floating polystyrene raft beds receiving tilapia RAS effluent (~5 mt/yr total capacity).',
+    publicationId: 'rakocy-2004',
+    sourceLabel: 'Rakocy et al.',
+    publicationYear: 2004,
+  },
+  {
+    id: 'uvi-tilapia-output',
+    category: 'Fish production',
+    configuration: 'Coupled DWC (UVI Raft)',
+    cropFishPairing: 'Nile Tilapia + Basil / Lettuce',
+    scale: 'Commercial Demo (31.2 m3 rearing)',
+    climateZone: 'Tropical (US Virgin Islands)',
+    operatingModel: 'Staggered Harvest Every 6 Weeks',
+    metricLabel: 'Annual Projected Tilapia Output',
+    valueDisplay: '4.4 – 5.0',
+    numericValue: 4.7,
+    maxReference: 6.0,
+    unit: 'metric tons / year',
+    evidenceType: 'Experimental finding',
+    studyConditions: 'Four 7.8 m3 rearing tanks operated continuously at commercial stocking density.',
+    publicationId: 'rakocy-2004',
+    sourceLabel: 'Rakocy et al.',
+    publicationYear: 2004,
+  },
+  {
+    id: 'love-profitable-share',
+    category: 'Economic performance',
+    configuration: 'Commercial Survey Aggregate',
+    cropFishPairing: 'Mixed (69% Tilapia; 81% Basil, 76% Greens)',
+    scale: 'n = 257 Commercial Operations',
+    climateZone: 'International (Predominantly US Zones 7–13)',
+    operatingModel: 'Self-Reported Commercial Operators',
+    metricLabel: 'Surveyed Operations Reporting Profitability',
+    valueDisplay: '31.0',
+    numericValue: 31,
+    maxReference: 100,
+    unit: '% profitable (12-mo)',
+    evidenceType: 'Commercial farm observation',
+    studyConditions: 'Cross-sectional international survey; profitability significantly associated with primary income focus and warmer zones.',
+    publicationId: 'love-2015',
+    sourceLabel: 'Love et al.',
+    publicationYear: 2015,
+  },
+  {
+    id: 'love-median-harvest',
+    category: 'Fish production',
+    configuration: 'Commercial Survey Aggregate',
+    cropFishPairing: 'Mixed Commercial Species',
+    scale: 'n = 257 Commercial Operations',
+    climateZone: 'International Survey',
+    operatingModel: 'Predominantly Small Commercial Farms',
+    metricLabel: 'Median Annual Fish Harvest (Survey)',
+    valueDisplay: '23 – 45',
+    numericValue: 34,
+    maxReference: 100,
+    unit: 'kg / year (50–99 lbs)',
+    evidenceType: 'Commercial farm observation',
+    studyConditions: 'Highlights that most early commercial respondents prioritized high-margin plants (45–226 kg/yr median) over fish.',
+    publicationId: 'love-2015',
+    sourceLabel: 'Love et al.',
+    publicationYear: 2015,
+  },
+  {
+    id: 'draps-ph-decouple',
+    category: 'Nutrient recovery',
+    configuration: 'Decoupled (DRAPS / ASTAF-PRO)',
+    cropFishPairing: 'Nile Tilapia + Greenhouse Tomato',
+    scale: 'Research Greenhouse Prototype (IGB)',
+    climateZone: 'Temperate (Berlin, Germany)',
+    operatingModel: 'Double Recirculating (One-Way Transfer)',
+    metricLabel: 'Independent Loop pH Separation',
+    valueDisplay: '7.4 / 5.8',
+    numericValue: 74,
+    maxReference: 100,
+    unit: 'pH RAS / pH Hydroponics',
+    evidenceType: 'Experimental finding',
+    studyConditions: 'One-way valve transfers fish effluent to hydroponics for acid/mineral dosing without stressing RAS nitrifiers.',
+    publicationId: 'kloas-2015',
+    sourceLabel: 'Kloas et al.',
+    publicationYear: 2015,
+  },
+  {
+    id: 'lca-electricity-driver',
+    category: 'Energy consumption',
+    configuration: 'Coupled DWC (UVI Raft)',
+    cropFishPairing: 'Tilapia + Leafy Greens',
+    scale: 'Commercial-Scale LCA Model',
+    climateZone: 'Subtropical / Grid-Dependent',
+    operatingModel: 'Continuous Aeration & Pumping',
+    metricLabel: 'Primary LCA Environmental Hotspot',
+    valueDisplay: 'Electricity',
+    numericValue: 72,
+    maxReference: 100,
+    unit: 'dominant GWP driver',
+    evidenceType: 'Model-generated estimate',
+    studyConditions: 'Cradle-to-gate LCA; continuous pumping, blowers, and climate control outweigh tank materials across GWP.',
+    publicationId: 'boxman-2017',
+    sourceLabel: 'Boxman et al.',
+    publicationYear: 2017,
+  },
+];

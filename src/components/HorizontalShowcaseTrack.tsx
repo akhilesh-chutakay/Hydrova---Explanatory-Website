@@ -1,0 +1,514 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check } from 'lucide-react';
+import type { SiteCopy } from '../data/copyCatalog';
+import type { AppPageKey } from './PageFooter';
+
+export interface HorizontalShowcaseTrackProps {
+  copy: SiteCopy;
+  onNavigatePage: (page: AppPageKey) => void;
+  onRequestDeployment: (planName?: string) => void;
+  onActivePanelChange?: (panelIndex: number) => void;
+  trackRef: React.RefObject<HTMLElement | null>;
+}
+
+const TIER_PRICES = [
+  { monthlyPrice: 340, annualPrice: 290, highlighted: false },
+  { monthlyPrice: 1050, annualPrice: 890, highlighted: true },
+  { monthlyPrice: null, annualPrice: null, highlighted: false },
+];
+
+// Maps vertical scroll (0..1) into horizontal slide progress (0..1) with magnetic dwell plateaus
+// at every panel and an extended hold gap at Pricing (0.76..1.00) so sections stick cleanly.
+function mapTrackToSlideProgress(raw: number): number {
+  if (raw <= 0.08) return 0;
+  if (raw <= 0.24) return ((raw - 0.08) / 0.16) * (1 / 3);
+  if (raw <= 0.34) return 1 / 3;
+  if (raw <= 0.50) return 1 / 3 + ((raw - 0.34) / 0.16) * (1 / 3);
+  if (raw <= 0.60) return 2 / 3;
+  if (raw <= 0.76) return 2 / 3 + ((raw - 0.60) / 0.16) * (1 / 3);
+  return 1;
+}
+
+// Target raw progress centers for jumping cleanly into each panel
+export const PANEL_JUMP_PROGRESS = [0.04, 0.29, 0.55, 0.80] as const;
+
+export function HorizontalShowcaseTrack({
+  copy,
+  onNavigatePage,
+  onRequestDeployment,
+  onActivePanelChange,
+  trackRef,
+}: HorizontalShowcaseTrackProps) {
+  const [rawProgress, setRawProgress] = useState(0);
+  const [exitCharge, setExitCharge] = useState(0);
+  const [billingAnnual, setBillingAnnual] = useState(true);
+
+  const exitChargeRef = useRef(0);
+  const decayTimerRef = useRef<number | null>(null);
+  const snappingExitRef = useRef(false);
+
+  const panelCount = 4;
+
+  useEffect(() => {
+    let rafId = 0;
+
+    const update = () => {
+      rafId = 0;
+      const el = trackRef.current;
+      if (!el) return;
+      const stickyHeight = Math.max(1, window.innerHeight);
+      const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
+      const rect = el.getBoundingClientRect();
+      const scrolled = Math.max(0, -rect.top);
+      const clamped = Math.max(0, Math.min(1, scrolled / maxScroll));
+      setRawProgress(clamped);
+    };
+
+    const schedule = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [trackRef]);
+
+  // Tactile scroll resistance gate at Pricing before releasing downward to the footer
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (snappingExitRef.current) return;
+      const el = trackRef.current;
+      if (!el) return;
+
+      const stickyHeight = Math.max(1, window.innerHeight);
+      const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
+      const trackTop = el.getBoundingClientRect().top + window.scrollY;
+      const pricingHoldStartY = trackTop + maxScroll * 0.78;
+      const trackExitY = trackTop + maxScroll;
+      const y = window.scrollY;
+
+      if (e.deltaY > 0 && y >= pricingHoldStartY && y < trackExitY - 24) {
+        e.preventDefault();
+        const nextCharge = Math.min(1, exitChargeRef.current + Math.abs(e.deltaY) / 360);
+        exitChargeRef.current = nextCharge;
+        setExitCharge(nextCharge);
+
+        if (decayTimerRef.current) window.clearTimeout(decayTimerRef.current);
+
+        if (nextCharge >= 1) {
+          snappingExitRef.current = true;
+          exitChargeRef.current = 0;
+          setExitCharge(0);
+          window.scrollTo({ top: trackExitY + 40, behavior: 'smooth' });
+          window.setTimeout(() => {
+            snappingExitRef.current = false;
+          }, 800);
+          return;
+        }
+
+        decayTimerRef.current = window.setTimeout(() => {
+          exitChargeRef.current = 0;
+          setExitCharge(0);
+        }, 420);
+      } else if (e.deltaY < 0 && exitChargeRef.current > 0) {
+        exitChargeRef.current = 0;
+        setExitCharge(0);
+      }
+    };
+
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      if (decayTimerRef.current) window.clearTimeout(decayTimerRef.current);
+    };
+  }, [trackRef]);
+
+  const slideProgress = mapTrackToSlideProgress(rawProgress);
+  const activePanelIndex = Math.min(
+    panelCount - 1,
+    Math.round(slideProgress * (panelCount - 1))
+  );
+
+  // Subtle exit tension compression only during the Pricing exit gate
+  const rawExitFactor =
+    rawProgress <= 0.84 ? 0 : Math.min(1, (rawProgress - 0.84) / 0.16);
+  const pricingTension = Math.min(1, Math.max(rawExitFactor, exitCharge));
+
+  useEffect(() => {
+    onActivePanelChange?.(activePanelIndex);
+  }, [activePanelIndex, onActivePanelChange]);
+
+  const jumpToPanel = (panelIdx: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    snappingExitRef.current = true;
+    window.setTimeout(() => {
+      snappingExitRef.current = false;
+    }, 800);
+    const stickyHeight = Math.max(1, window.innerHeight);
+    const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
+    const trackTop = el.getBoundingClientRect().top + window.scrollY;
+    const targetY = trackTop + PANEL_JUMP_PROGRESS[panelIdx] * maxScroll;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
+  const p1 = copy.panels.panel1;
+  const p2 = copy.panels.panel2;
+  const p3 = copy.panels.panel3;
+  const p4 = copy.panels.panel4;
+
+  return (
+    <section
+      ref={trackRef}
+      id="automation"
+      className="relative bg-[#f7f5ef] text-[#13231a]"
+      style={{ height: '600vh' }}
+      aria-label="Hydrova Automation and Pricing"
+    >
+      <div
+        className="sticky top-0 h-dvh w-full overflow-hidden flex flex-col will-change-transform origin-center transition-transform duration-100"
+        style={{
+          transform:
+            activePanelIndex === 3 && pricingTension > 0
+              ? `scale(${1 - Math.pow(pricingTension, 1.8) * 0.035})`
+              : 'scale(1)',
+        }}
+      >
+        {/* Horizontal Sliding Strip driven by vertical scroll */}
+        <div
+          className="flex-1 min-h-0 flex will-change-transform"
+          style={{
+            width: `${panelCount * 100}vw`,
+            transform: `translate3d(-${slideProgress * (panelCount - 1) * 100}vw, 0, 0)`,
+          }}
+        >
+          {/* PANEL 1: WHAT HYDROVA RUNS (Scaled cleanly so headline + 4 cards fit completely without clipping) */}
+          <div
+            data-nav-surface="light"
+            className="w-screen h-full shrink-0 overflow-y-auto pt-20 pb-4 px-6 sm:px-10"
+          >
+            <div className="max-w-7xl mx-auto w-full">
+              <div className="max-w-2xl mb-5 sm:mb-6">
+                <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#466151] mb-1.5">
+                  {p1.kicker}
+                </p>
+                <h2 className="font-serif text-2xl sm:text-3xl lg:text-[36px] font-normal tracking-tight text-[#13231a] leading-[1.12]">
+                  {p1.headline}
+                </h2>
+                <p className="mt-2 text-xs sm:text-sm text-[#35473c] leading-relaxed">
+                  {p1.subtitle}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {p1.tasks.map((task) => (
+                  <div
+                    key={task.code}
+                    className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-4 sm:p-5 flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <span className="font-mono text-[11px] text-[#466151] tabular-nums">
+                        {task.code}
+                      </span>
+                      <h3 className="font-serif text-lg sm:text-xl text-[#13231a] mt-1 leading-snug">
+                        {task.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs sm:text-sm text-[#35473c] leading-relaxed">
+                        {task.detail}
+                      </p>
+                    </div>
+                    <p className="text-[11px] font-mono text-[#466151] border-t border-[#13231a]/10 pt-2.5 leading-snug">
+                      {task.aiNote}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* PANEL 2: HOW YOUR DAY FEELS */}
+          <div
+            data-nav-surface="light"
+            className="w-screen h-full shrink-0 overflow-y-auto pt-20 pb-4 px-6 sm:px-10 bg-[#efeae0]/45"
+          >
+            <div className="max-w-7xl mx-auto w-full">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div className="max-w-xl">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#466151] mb-1.5">
+                    {p2.kicker}
+                  </p>
+                  <h2 className="font-serif text-2xl sm:text-3xl lg:text-[36px] font-normal tracking-tight text-[#13231a] leading-[1.12]">
+                    {p2.headline}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('how-to')}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#13231a] px-4 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap self-start sm:self-auto cursor-pointer"
+                >
+                  <span>{p2.cta}</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {p2.moments.map((item) => (
+                  <div
+                    key={item.time}
+                    className="rounded-2xl border border-[#13231a]/12 bg-[#fcfbf7] p-5 sm:p-6 flex flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <p className="text-[11px] font-mono text-[#466151] mb-2">{item.time}</p>
+                      <h3 className="font-serif text-xl sm:text-2xl text-[#13231a] leading-snug">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2.5 text-xs sm:text-sm text-[#35473c] leading-relaxed">
+                        {item.summary}
+                      </p>
+                    </div>
+                    <div className="h-1 w-9 rounded-full bg-[#234e37]/30" aria-hidden="true" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* PANEL 3: PLUG & GROW COMPATIBILITY */}
+          <div
+            data-nav-surface="dark"
+            className="w-screen h-full shrink-0 overflow-y-auto pt-20 pb-4 px-6 sm:px-10 bg-[#0d2017] text-[#f7f5ef]"
+          >
+            <div className="max-w-7xl mx-auto w-full">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                <div className="lg:col-span-5">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#a5bcae] mb-1.5">
+                    {p3.kicker}
+                  </p>
+                  <h2 className="font-serif text-2xl sm:text-3xl lg:text-[36px] font-normal tracking-tight text-[#f7f5ef] leading-[1.12]">
+                    {p3.headline}
+                  </h2>
+                  <p className="mt-3 text-xs sm:text-sm text-[#cddbd2] leading-relaxed">
+                    {p3.subtitle}
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => jumpToPanel(3)}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#f7f5ef] px-4 py-2.5 text-xs font-semibold text-[#0d2017] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      <span>{p3.primaryCta}</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigatePage('how-to')}
+                      className="text-xs font-medium text-[#cddbd2] hover:text-[#f7f5ef] underline underline-offset-4 decoration-[#7f9b89]/60 cursor-pointer"
+                    >
+                      {p3.secondaryCta}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {p3.specs.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="rounded-2xl border border-[#a5bcae]/20 bg-[#132c20] p-4 sm:p-5"
+                    >
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-[#9ec7b4]">
+                        {spec.label}
+                      </p>
+                      <p className="font-serif text-lg text-[#f7f5ef] mt-1">
+                        {spec.value}
+                      </p>
+                      <p className="text-xs text-[#cddbd2] mt-1.5 leading-relaxed">
+                        {spec.note}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* PANEL 4: PRICING (Compact layout so all 3 cards + header stay 100% visible during the sticky dwell gap) */}
+          <div
+            id="pricing"
+            data-nav-surface="light"
+            className="w-screen h-full shrink-0 overflow-y-auto pt-20 pb-4 px-6 sm:px-10 bg-[#f7f5ef] text-[#13231a]"
+          >
+            <div className="max-w-7xl mx-auto w-full">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+                <div>
+                  <p className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#466151] mb-1">
+                    {p4.kicker}
+                  </p>
+                  <h2 className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-normal tracking-tight text-[#13231a] leading-[1.12]">
+                    {p4.headline}
+                  </h2>
+                </div>
+
+                <div
+                  className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#efeae0] self-start sm:self-auto"
+                  role="group"
+                  aria-label="Billing interval"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setBillingAnnual(true)}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      billingAnnual
+                        ? 'bg-[#fcfbf7] text-[#13231a]'
+                        : 'text-[#4a5d52] hover:text-[#13231a]'
+                    }`}
+                  >
+                    {p4.yearlyLabel}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBillingAnnual(false)}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      !billingAnnual
+                        ? 'bg-[#fcfbf7] text-[#13231a]'
+                        : 'text-[#4a5d52] hover:text-[#13231a]'
+                    }`}
+                  >
+                    {p4.monthlyLabel}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+                {p4.tiers.map((tier, idx) => {
+                  const meta = TIER_PRICES[idx] ?? TIER_PRICES[0];
+                  const displayPrice =
+                    meta.monthlyPrice === null
+                      ? p4.customUnit
+                      : `$${billingAnnual ? meta.annualPrice : meta.monthlyPrice}`;
+
+                  return (
+                    <div
+                      key={tier.name}
+                      data-nav-surface={meta.highlighted ? 'dark' : 'light'}
+                      className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 ${
+                        meta.highlighted
+                          ? 'bg-[#0d2017] text-[#f7f5ef] border-[#0d2017]'
+                          : 'bg-[#fcfbf7] text-[#13231a] border-[#13231a]/12'
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="font-serif text-xl">{tier.name}</h3>
+                          {meta.highlighted && (
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#9ec7b4]">
+                              {p4.popularLabel}
+                            </span>
+                          )}
+                        </div>
+                        <p
+                          className={`mt-1 text-xs leading-relaxed ${
+                            meta.highlighted ? 'text-[#cddbd2]' : 'text-[#4a5d52]'
+                          }`}
+                        >
+                          {tier.tagline}
+                        </p>
+
+                        <div className="mt-3.5 flex items-baseline gap-1.5">
+                          <span className="font-serif text-3xl tracking-tight tabular-nums">
+                            {displayPrice}
+                          </span>
+                          {meta.monthlyPrice !== null && (
+                            <span
+                              className={`text-xs font-mono ${
+                                meta.highlighted ? 'text-[#a5bcae]' : 'text-[#596c60]'
+                              }`}
+                            >
+                              {p4.perMonth}
+                            </span>
+                          )}
+                        </div>
+
+                        <ul className="mt-3.5 space-y-2 text-xs">
+                          {tier.features.map((feat) => (
+                            <li key={feat} className="flex items-start gap-2">
+                              <Check
+                                className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                                  meta.highlighted ? 'text-[#9ec7b4]' : 'text-[#234e37]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <span
+                                className={
+                                  meta.highlighted ? 'text-[#e3ece7]' : 'text-[#35473c]'
+                                }
+                              >
+                                {feat}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => onRequestDeployment(tier.name)}
+                        className={`w-full rounded-lg px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                          meta.highlighted
+                            ? 'bg-[#f7f5ef] text-[#0d2017] hover:bg-[#efeae0]'
+                            : 'bg-[#13231a] text-[#f7f5ef] hover:bg-[#234e37]'
+                        }`}
+                      >
+                        {tier.cta}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Horizontal Track Bar (offset right of the bottom-left Language/Vibe icon) */}
+        <div
+          className={`shrink-0 border-t pl-20 pr-6 sm:pl-24 sm:pr-10 py-3 flex items-center justify-between gap-4 text-[11px] font-mono transition-colors ${
+            activePanelIndex === 2
+              ? 'bg-[#0d2017] text-[#a5bcae] border-[#a5bcae]/15'
+              : 'bg-[#f7f5ef] text-[#466151] border-[#13231a]/10'
+          }`}
+        >
+          <div className="flex items-center gap-4 overflow-x-auto">
+            {copy.panels.labels.map((label, idx) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => jumpToPanel(idx)}
+                className={`whitespace-nowrap transition-opacity cursor-pointer ${
+                  activePanelIndex === idx
+                    ? 'opacity-100 underline underline-offset-4'
+                    : 'opacity-55 hover:opacity-90'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className="tabular-nums shrink-0 hidden sm:inline">
+            {activePanelIndex === panelCount - 1
+              ? pricingTension > 0.08
+                ? p4.keepPushingHint
+                : p4.scrollHint
+              : p4.scrollHint}
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
