@@ -680,7 +680,7 @@ export default function App() {
                       </p>
 
                       {/* Understated Quick Links */}
-                      <div className="pointer-events-auto mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-[var(--cream)]">
+                      <div className="pointer-events-auto mt-11 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-[var(--cream)]">
                         <button
                           type="button"
                           onClick={() => navigateTo('home', 'automation')}

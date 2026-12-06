@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Check, Languages } from 'lucide-react';
+import { Check, Languages, X } from 'lucide-react';
 import {
   LANG_OPTIONS,
   VIBE_OPTIONS,
@@ -79,6 +79,7 @@ export function LanguageVibeDock({
   onChangeLang,
 }: LanguageVibeDockProps) {
   const [open, setOpen] = useState(false);
+  const [hintDismissed, setHintDismissed] = useState(false);
   const [voiceHeaderDark, setVoiceHeaderDark] = useState(!isLightSurface);
   const [langHeaderDark, setLangHeaderDark] = useState(!isLightSurface);
   const [vibeDark, setVibeDark] = useState<Record<VibeKey, boolean>>(DEFAULT_VIBE_DARK);
@@ -317,11 +318,56 @@ export function LanguageVibeDock({
             </div>
           )}
 
+          {/* Discoverability liquid-glass popup hint right above the translate button */}
+          {!open && !hintDismissed && (
+            <div
+              className={`popup-animate absolute bottom-12 left-0 w-max max-w-[235px] squircle-popup-btn overflow-hidden px-3 py-2 flex items-start gap-2 ${triggerGlassClass}`}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setHintDismissed(true);
+                  setOpen(true);
+                }}
+                className="text-left text-[11px] leading-snug font-medium cursor-pointer"
+              >
+                Change website slang to{' '}
+                <span
+                  className={`font-semibold ${
+                    isLightSurface ? 'text-[var(--green-600)]' : 'text-[var(--accent-gold)]'
+                  }`}
+                >
+                  Gen Z
+                </span>{' '}
+                or{' '}
+                <span
+                  className={`font-semibold ${
+                    isLightSurface ? 'text-[var(--green-600)]' : 'text-[var(--accent-gold)]'
+                  }`}
+                >
+                  Millennial
+                </span>
+                , and to change language here
+              </button>
+              <button
+                type="button"
+                onClick={() => setHintDismissed(true)}
+                aria-label="Dismiss language hint"
+                className="shrink-0 mt-0.5 opacity-65 hover:opacity-100 cursor-pointer"
+              >
+                <X className="w-3 h-3" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
           {/* Compact Circular Liquid Glass Corner Trigger with instant surface adaptability & 3% pop */}
           <button
             type="button"
             data-dock-trigger="true"
-            onClick={() => setOpen((prev) => !prev)}
+            onClick={() => {
+              setHintDismissed(true);
+              setOpen((prev) => !prev);
+            }}
             aria-expanded={open}
             aria-label="Change voice style or language"
             className={`relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center cursor-pointer ${triggerGlassClass}`}
