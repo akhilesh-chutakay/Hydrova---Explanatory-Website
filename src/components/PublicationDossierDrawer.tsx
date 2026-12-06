@@ -64,7 +64,7 @@ export function PublicationDossierDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[var(--ink)]/55"
+      className="drawer-backdrop-animate fixed inset-0 z-50 flex justify-end bg-[var(--ink)]/55"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dossier-title"
@@ -72,7 +72,7 @@ export function PublicationDossierDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-2xl h-full bg-[var(--cream)] text-[var(--ink)] border-l border-[var(--accent-gold)]/45 overflow-y-auto shadow-sm flex flex-col sm:rounded-l-[20px]">
+      <div className="drawer-panel-animate relative w-full max-w-2xl h-full bg-[var(--cream)] text-[var(--ink)] border-l border-[var(--accent-gold)]/45 overflow-y-auto shadow-sm flex flex-col sm:rounded-l-[20px]">
         {/* Top Bar */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--ink)]/12 bg-[var(--cream)] px-6 sm:px-8 py-4">
           <div className="text-xs font-mono text-[var(--green-700)] truncate">
@@ -82,14 +82,14 @@ export function PublicationDossierDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close publication dossier"
-            className="squircle-btn p-2 text-[var(--green-700)] hover:bg-[var(--green-700)]/10 hover:text-[var(--ink)] transition-colors cursor-pointer"
+            className="squircle-btn p-2 text-[var(--green-700)] hover:bg-[var(--green-700)]/10 hover:text-[var(--ink)] cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 sm:p-8 space-y-7 flex-1">
+        <div className="popup-item-animate p-6 sm:p-8 space-y-7 flex-1" style={{ animationDelay: '70ms' }}>
           <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[var(--green-700)]">
               <span>{publication.category}</span>
@@ -181,7 +181,7 @@ export function PublicationDossierDrawer({
               </div>
             </div>
 
-            <pre className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-4 text-xs font-mono text-[var(--ink)] overflow-x-auto whitespace-pre-wrap leading-relaxed">
+            <pre className="hover-pop-box squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-4 text-xs font-mono text-[var(--ink)] overflow-x-auto whitespace-pre-wrap leading-relaxed">
               {citationText}
             </pre>
 

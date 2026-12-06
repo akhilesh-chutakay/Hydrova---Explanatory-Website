@@ -108,9 +108,6 @@ function sampleSurfaceIsDark(
   return darkVotes >= Math.ceil(totalVotes / 2);
 }
 
-// Fraction of the Hero vertical track dedicated to the 7 3D stages vs the forceful exit resistance zone
-const STAGE_PROGRESS_SHARE = 0.78;
-
 export default function App() {
   const [activePage, setActivePage] = useState<AppPageKey>(() => {
     if (typeof window === 'undefined') return 'home';
@@ -126,9 +123,8 @@ export default function App() {
     'Farm AI Deployment & Onboarding'
   );
 
-  // Scrollytelling & forceful transition resistance state
-  const [rawTrackProgress, setRawTrackProgress] = useState(0);
-  const [wheelCharge, setWheelCharge] = useState(0);
+  // Scrollytelling state
+  const [heroStageProgress, setHeroStageProgress] = useState(0);
   const [activeHorizontalPanel, setActiveHorizontalPanel] = useState(0);
   const [isOverLightSurface, setIsOverLightSurface] = useState(false);
   const [isDockOverLightSurface, setIsDockOverLightSurface] = useState(false);
@@ -137,8 +133,6 @@ export default function App() {
   const heroTrackRef = useRef<HTMLDivElement | null>(null);
   const horizontalTrackRef = useRef<HTMLElement | null>(null);
   const pendingAnchorRef = useRef<HomeAnchorKey | null>(null);
-  const wheelChargeRef = useRef(0);
-  const decayTimerRef = useRef<number | null>(null);
   const snappingRef = useRef(false);
 
   const headerPillRef = useRef<HTMLDivElement | null>(null);
@@ -204,9 +198,7 @@ export default function App() {
 
       setActivePage(page);
       if (page === 'home') {
-        setRawTrackProgress(0);
-        setWheelCharge(0);
-        wheelChargeRef.current = 0;
+        setHeroStageProgress(0);
       }
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     },
@@ -229,7 +221,7 @@ export default function App() {
       const nextPage = HASH_TO_PAGE[window.location.hash] ?? 'home';
       setActivePage(nextPage);
       if (nextPage === 'home') {
-        setRawTrackProgress(0);
+        setHeroStageProgress(0);
       }
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     };
@@ -346,14 +338,13 @@ export default function App() {
         const rect = trackEl.getBoundingClientRect();
         const scrolledIntoTrack = Math.max(0, -rect.top);
         const nextProgress = Math.max(0, Math.min(1, scrolledIntoTrack / maxScroll));
-        setRawTrackProgress(nextProgress);
+        setHeroStageProgress(nextProgress);
       }
 
       sampleAdaptiveSurfaces();
     };
 
-    const onImmediateSampleAndSchedule = () => {
-      sampleAdaptiveSurfaces();
+    const schedule = () => {
       if (!rafId) {
         rafId = window.requestAnimationFrame(updateScrollState);
       }
@@ -361,188 +352,125 @@ export default function App() {
 
     updateScrollState();
     const settleTimer = window.setTimeout(sampleAdaptiveSurfaces, 40);
-    window.addEventListener('scroll', onImmediateSampleAndSchedule, { passive: true });
-    window.addEventListener('resize', onImmediateSampleAndSchedule);
-    window.addEventListener('hydrova-layout-moved', onImmediateSampleAndSchedule);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('hydrova-layout-moved', schedule);
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.clearTimeout(settleTimer);
-      window.removeEventListener('scroll', onImmediateSampleAndSchedule);
-      window.removeEventListener('resize', onImmediateSampleAndSchedule);
-      window.removeEventListener('hydrova-layout-moved', onImmediateSampleAndSchedule);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('hydrova-layout-moved', schedule);
     };
   }, [activePage, activeHorizontalPanel, lang, vibe, sampleAdaptiveSurfaces]);
 
-  // Tactile scroll resistance gate + smooth eased >85% auto-snap between 3D Stage 07 and Horizontal Showcase
+  // Natural 65% snap-to-grid between the 3D Hero Stage 07 and Horizontal Showcase
   useEffect(() => {
     if (activePage !== 'home') return;
 
-    let boundaryIdleTimer: number | null = null;
-    let chargeDecayRaf: number | null = null;
+    let boundarySettleTimer: number | null = null;
     let lastY = window.scrollY;
+    let lastWheelAt = 0;
     let scrollDir: 1 | -1 = 1;
     let isPointerDown = false;
 
-    const stopChargeDecay = () => {
-      if (chargeDecayRaf !== null) {
-        window.cancelAnimationFrame(chargeDecayRaf);
-        chargeDecayRaf = null;
-      }
-    };
-
-    const startChargeDecay = () => {
-      stopChargeDecay();
-      const tickDecay = () => {
-        if (wheelChargeRef.current <= 0.008) {
-          wheelChargeRef.current = 0;
-          setWheelCharge(0);
-          chargeDecayRaf = null;
-          return;
-        }
-        wheelChargeRef.current *= 0.86;
-        setWheelCharge(wheelChargeRef.current);
-        chargeDecayRaf = window.requestAnimationFrame(tickDecay);
-      };
-      chargeDecayRaf = window.requestAnimationFrame(tickDecay);
-    };
-
-    const onPointerDown = () => {
-      isPointerDown = true;
-    };
-    const onPointerUp = () => {
-      isPointerDown = false;
-    };
-
-    const snapBoundaryIfMid = () => {
+    const tryNaturalBoundarySnap = () => {
       if (collabOpen || activePublication || snappingRef.current || isPointerDown) return;
+      const elapsedSinceWheel = performance.now() - lastWheelAt;
+      if (elapsedSinceWheel < 95) {
+        if (boundarySettleTimer) window.clearTimeout(boundarySettleTimer);
+        boundarySettleTimer = window.setTimeout(tryNaturalBoundarySnap, 100 - elapsedSinceWheel + 8);
+        return;
+      }
+
       const trackEl = heroTrackRef.current;
       const horizEl = horizontalTrackRef.current;
       if (!trackEl || !horizEl) return;
 
-      const maxScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
-      const resistanceStartY = maxScroll * STAGE_PROGRESS_SHARE;
+      const heroEndY = Math.max(1, trackEl.offsetHeight - window.innerHeight);
       const horizTopY = horizEl.getBoundingClientRect().top + window.scrollY;
       const y = window.scrollY;
 
-      if (y > resistanceStartY + 12 && y < horizTopY - 12) {
-        const fraction = (y - resistanceStartY) / Math.max(1, horizTopY - resistanceStartY);
-        const targetY = fraction >= 0.5 ? horizTopY : resistanceStartY;
+      if (y > heroEndY + 8 && y < horizTopY - 8 && horizTopY > heroEndY + 24) {
+        const fraction = (y - heroEndY) / (horizTopY - heroEndY);
+        const targetY =
+          scrollDir > 0
+            ? fraction >= 0.65
+              ? horizTopY
+              : heroEndY
+            : fraction <= 0.35
+              ? heroEndY
+              : horizTopY;
+
         snappingRef.current = true;
-        smoothScrollToY(targetY, 640, () => {
-          snappingRef.current = false;
-        });
+        smoothScrollToY(
+          targetY,
+          540,
+          () => {
+            snappingRef.current = false;
+          },
+          'out'
+        );
       }
     };
 
-    const onScrollBoundaryCheck = () => {
+    const scheduleBoundarySnap = (delay = 105) => {
+      if (boundarySettleTimer) window.clearTimeout(boundarySettleTimer);
+      boundarySettleTimer = window.setTimeout(tryNaturalBoundarySnap, delay);
+    };
+
+    const onScrollBoundary = () => {
       const y = window.scrollY;
       if (y !== lastY) {
         scrollDir = y > lastY ? 1 : -1;
         lastY = y;
       }
-      if (collabOpen || activePublication || snappingRef.current) return;
+      if (collabOpen || activePublication || snappingRef.current || isPointerDown) return;
 
       const trackEl = heroTrackRef.current;
       const horizEl = horizontalTrackRef.current;
       if (!trackEl || !horizEl) return;
 
-      const maxScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
-      const resistanceStartY = maxScroll * STAGE_PROGRESS_SHARE;
+      const heroEndY = Math.max(1, trackEl.offsetHeight - window.innerHeight);
       const horizTopY = horizEl.getBoundingClientRect().top + window.scrollY;
 
-      if (y > resistanceStartY + 12 && y < horizTopY - 12) {
-        const fraction = (y - resistanceStartY) / Math.max(1, horizTopY - resistanceStartY);
-        if (scrollDir > 0 && fraction >= 0.85) {
-          if (boundaryIdleTimer) window.clearTimeout(boundaryIdleTimer);
-          snappingRef.current = true;
-          smoothScrollToY(horizTopY, 640, () => {
-            snappingRef.current = false;
-          });
-          return;
-        }
-        if (scrollDir < 0 && fraction <= 0.15) {
-          if (boundaryIdleTimer) window.clearTimeout(boundaryIdleTimer);
-          snappingRef.current = true;
-          smoothScrollToY(resistanceStartY, 640, () => {
-            snappingRef.current = false;
-          });
-          return;
-        }
-
-        if (boundaryIdleTimer) window.clearTimeout(boundaryIdleTimer);
-        boundaryIdleTimer = window.setTimeout(snapBoundaryIfMid, 175);
-      } else if (boundaryIdleTimer) {
-        window.clearTimeout(boundaryIdleTimer);
+      if (y > heroEndY + 8 && y < horizTopY - 8) {
+        scheduleBoundarySnap(105);
+      } else if (boundarySettleTimer) {
+        window.clearTimeout(boundarySettleTimer);
       }
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (collabOpen || activePublication || snappingRef.current) return;
-      const trackEl = heroTrackRef.current;
-      const horizEl = horizontalTrackRef.current;
-      if (!trackEl || !horizEl) return;
-
-      const maxScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
-      const resistanceStartY = maxScroll * STAGE_PROGRESS_SHARE;
-      const horizTopY = horizEl.getBoundingClientRect().top + window.scrollY;
-      const y = window.scrollY;
-
-      if (e.deltaY > 0 && y >= resistanceStartY - 12 && y < horizTopY - 40) {
-        e.preventDefault();
-        stopChargeDecay();
-
-        const nextCharge = Math.min(1, wheelChargeRef.current + Math.abs(e.deltaY) / 360);
-        wheelChargeRef.current = nextCharge;
-        setWheelCharge(nextCharge);
-
-        if (decayTimerRef.current) {
-          window.clearTimeout(decayTimerRef.current);
-        }
-
-        if (nextCharge >= 0.85) {
-          snappingRef.current = true;
-          wheelChargeRef.current = 0;
-          setWheelCharge(0);
-          smoothScrollToY(horizTopY, 680, () => {
-            snappingRef.current = false;
-          });
-          return;
-        }
-
-        decayTimerRef.current = window.setTimeout(() => {
-          startChargeDecay();
-        }, 280);
-      } else if (e.deltaY < 0 && wheelChargeRef.current > 0) {
-        startChargeDecay();
+      if (Math.abs(e.deltaY) > 0.5) {
+        scrollDir = e.deltaY > 0 ? 1 : -1;
       }
+      lastWheelAt = performance.now();
+    };
+
+    const onPointerDown = () => {
+      isPointerDown = true;
+    };
+
+    const onPointerUp = () => {
+      isPointerDown = false;
+      scheduleBoundarySnap(45);
     };
 
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('scroll', onScrollBoundaryCheck, { passive: true });
-    window.addEventListener('scrollend', snapBoundaryIfMid, { passive: true });
-    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('scroll', onScrollBoundary, { passive: true });
+    window.addEventListener('scrollend', tryNaturalBoundarySnap, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
     return () => {
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('scroll', onScrollBoundaryCheck);
-      window.removeEventListener('scrollend', snapBoundaryIfMid);
+      window.removeEventListener('scroll', onScrollBoundary);
+      window.removeEventListener('scrollend', tryNaturalBoundarySnap);
       window.removeEventListener('wheel', onWheel);
-      if (decayTimerRef.current) window.clearTimeout(decayTimerRef.current);
-      if (boundaryIdleTimer) window.clearTimeout(boundaryIdleTimer);
-      stopChargeDecay();
+      if (boundarySettleTimer) window.clearTimeout(boundarySettleTimer);
     };
   }, [activePage, collabOpen, activePublication]);
-
-  // Derived 3D stage progress & exit compression values
-  const heroStageProgress = Math.min(1, rawTrackProgress / STAGE_PROGRESS_SHARE);
-  const rawReleaseProgress =
-    rawTrackProgress <= STAGE_PROGRESS_SHARE
-      ? 0
-      : (rawTrackProgress - STAGE_PROGRESS_SHARE) / (1 - STAGE_PROGRESS_SHARE);
-
-  const releaseTension = Math.min(1, Math.max(rawReleaseProgress, wheelCharge));
-  const easedCompression = Math.pow(releaseTension, 1.85);
 
   const heroStageIndex = Math.min(
     HERO_SCROLL_STAGES.length - 1,
@@ -557,8 +485,7 @@ export default function App() {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       const trackEl = heroTrackRef.current;
       if (!trackEl) return;
-      const maxStageScroll =
-        Math.max(1, trackEl.offsetHeight - window.innerHeight) * STAGE_PROGRESS_SHARE;
+      const maxStageScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
       if (window.scrollY > maxStageScroll + 40) return;
 
       const nextStage =
@@ -566,7 +493,7 @@ export default function App() {
           ? Math.min(HERO_SCROLL_STAGES.length - 1, heroStageIndex + 1)
           : Math.max(0, heroStageIndex - 1);
       const targetTop = (nextStage / (HERO_SCROLL_STAGES.length - 1)) * maxStageScroll;
-      smoothScrollToY(targetTop, 560);
+      smoothScrollToY(targetTop, 540);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -622,7 +549,7 @@ export default function App() {
             </button>
 
             <nav
-              className="relative flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium overflow-x-auto"
+              className="relative flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium overflow-x-auto py-1 -my-1 px-1"
               aria-label="Primary navigation"
             >
               <button
@@ -697,19 +624,16 @@ export default function App() {
       {activePage === 'home' && (
         <>
           <main className="flex-1 bg-[var(--green-900)]">
-            {/* PART 1: VERTICAL SCROLLYTELLING 3D FARM EXPLAINER + FORCEFUL EXIT GATE */}
+            {/* PART 1: VERTICAL SCROLLYTELLING 3D FARM EXPLAINER */}
             <div
               ref={heroTrackRef}
               data-nav-surface="dark"
               className="relative bg-[var(--green-900)] text-[var(--cream)]"
-              style={{ height: `${HERO_SCROLL_STAGES.length * 64 + 105}vh` }}
+              style={{ height: `${HERO_SCROLL_STAGES.length * 56}vh` }}
             >
               <div
                 data-nav-surface="dark"
-                className="sticky top-0 h-dvh w-full overflow-hidden select-none will-change-transform origin-center transition-transform duration-150 ease-out"
-                style={{
-                  transform: `scale(${1 - easedCompression * 0.06}) translateY(${-easedCompression * 18}px)`,
-                }}
+                className="sticky top-0 h-dvh w-full overflow-hidden select-none"
               >
                 <HeroAquaponicsScene
                   stageIndex={heroStageIndex}
@@ -771,17 +695,11 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Quiet Bottom Progress + Forceful Threshold Cue aligned on unified rail */}
+                {/* Quiet Bottom Progress Cue aligned on unified rail */}
                 <div className="pointer-events-none absolute bottom-5 inset-x-0 z-10">
                   <div className="max-w-7xl mx-auto px-6 sm:px-10">
                     <div className="pl-14 h-9 flex items-center justify-between gap-4 text-[11px] font-mono text-[var(--cream)]/80">
-                      <span>
-                        {releaseTension > 0.08
-                          ? releaseTension > 0.72
-                            ? copy.heroLinks.enteringPrompt
-                            : copy.heroLinks.pushPrompt
-                          : copy.heroLinks.scrollPrompt}
-                      </span>
+                      <span>{copy.heroLinks.scrollPrompt}</span>
                       <span className="tabular-nums">
                         0{heroStageIndex + 1} / 0{HERO_SCROLL_STAGES.length}
                       </span>
@@ -793,13 +711,9 @@ export default function App() {
                   aria-hidden="true"
                 >
                   <div
-                    className="h-full bg-[var(--accent-gold)] transition-[width] duration-150 ease-out"
+                    className="h-full bg-[var(--accent-gold)] transition-[width] duration-75 ease-out"
                     style={{
-                      width: `${
-                        releaseTension > 0.04
-                          ? Math.min(100, releaseTension * 100)
-                          : scrollProgressPct
-                      }%`,
+                      width: `${scrollProgressPct}%`,
                     }}
                   />
                 </div>

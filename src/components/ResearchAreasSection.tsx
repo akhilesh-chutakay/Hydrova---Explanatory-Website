@@ -148,7 +148,7 @@ export function ResearchAreasSection({
                 {activeArea.diagramNodes.map((node, idx) => (
                   <div
                     key={node.stage}
-                    className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-4 flex flex-col justify-between"
+                    className="hover-pop-box squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-4 flex flex-col justify-between"
                   >
                     <div>
                       <span className="font-mono text-[11px] text-[var(--green-700)] tabular-nums">

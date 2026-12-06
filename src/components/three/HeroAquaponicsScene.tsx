@@ -266,11 +266,11 @@ export function HeroAquaponicsScene({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#38CFFF', 1.25);
+    const rimLight = new THREE.DirectionalLight('#1EC8FF', 1.38);
     rimLight.position.set(-8, 6, -7);
     scene.add(rimLight);
 
-    const aquaFillLight = new THREE.PointLight('#1EC8FF', 3.4, 14, 1.4);
+    const aquaFillLight = new THREE.PointLight('#00C2FF', 4.1, 14.5, 1.35);
     aquaFillLight.position.set(-1.2, 2.3, 1.6);
     scene.add(aquaFillLight);
 
@@ -382,16 +382,16 @@ export function HeroAquaponicsScene({
       depthWrite: false,
     });
     const waterVolumeMat = new THREE.MeshPhysicalMaterial({
-      color: '#19AEFF',
-      emissive: '#065A9E',
-      emissiveIntensity: 0.52,
+      color: '#00A8FF',
+      emissive: '#007BEB',
+      emissiveIntensity: 0.68,
       metalness: 0.04,
-      roughness: 0.08,
+      roughness: 0.06,
       ior: 1.333,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
+      clearcoat: 0.95,
+      clearcoatRoughness: 0.06,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.56,
       depthWrite: false,
     });
 
@@ -584,13 +584,13 @@ export function HeroAquaponicsScene({
     ]);
 
     const pipeMat = new THREE.MeshStandardMaterial({
-      color: '#22BAFF',
-      emissive: '#0867A8',
-      emissiveIntensity: 0.44,
-      roughness: 0.24,
-      metalness: 0.35,
+      color: '#00B6FF',
+      emissive: '#007AE6',
+      emissiveIntensity: 0.52,
+      roughness: 0.22,
+      metalness: 0.32,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.82,
     });
 
     [pipeCurve1, pipeCurve2, pipeCurve3, pipeCurveReturn].forEach((curve) => {
@@ -613,13 +613,18 @@ export function HeroAquaponicsScene({
 
     const fishBodyMat = new THREE.MeshStandardMaterial({
       color: cGold,
-      roughness: 0.34,
-      metalness: 0.18,
+      emissive: cGold,
+      emissiveIntensity: 0.38,
+      roughness: 0.26,
+      metalness: 0.32,
     });
+    const fishFinColor = new THREE.Color(cGold).lerp(new THREE.Color(cCream), 0.28);
     const fishFinMat = new THREE.MeshStandardMaterial({
-      color: cCream,
-      roughness: 0.52,
-      metalness: 0.05,
+      color: fishFinColor,
+      emissive: cGold,
+      emissiveIntensity: 0.22,
+      roughness: 0.42,
+      metalness: 0.14,
     });
 
     const fishActors: {
@@ -765,18 +770,18 @@ export function HeroAquaponicsScene({
     const tracerGeo = new THREE.SphereGeometry(0.048, 10, 10);
     const tracerMat = new THREE.MeshStandardMaterial({
       color: cCream,
-      emissive: '#2CD4FF',
-      emissiveIntensity: 0.85,
-      roughness: 0.2,
+      emissive: '#00C8FF',
+      emissiveIntensity: 0.92,
+      roughness: 0.18,
     });
     const nutrientTracers = new THREE.InstancedMesh(tracerGeo, tracerMat, tracerCount);
     nutrientTracers.frustumCulled = false;
 
     for (let i = 0; i < tracerCount; i++) {
       const stage = i % 4;
-      if (stage === 0) _color.set('#3CE0FF');
+      if (stage === 0) _color.set('#14D4FF');
       else if (stage === 1) _color.set(cGold);
-      else if (stage === 2) _color.set('#1CA8FF');
+      else if (stage === 2) _color.set('#00A6FF');
       else _color.set(cCream);
       nutrientTracers.setColorAt(i, _color);
     }
@@ -917,6 +922,9 @@ export function HeroAquaponicsScene({
       },
     ];
 
+    const BASE_FARM_SCALE = 1.28;
+    ecosystemRoot.scale.setScalar(BASE_FARM_SCALE);
+
     const proxyMeshes: THREE.Mesh[] = [];
     const proxyMat = new THREE.MeshBasicMaterial({ visible: false });
     hoverTargets.forEach((target) => {
@@ -927,7 +935,7 @@ export function HeroAquaponicsScene({
       proxy.position.copy(target.position);
       proxy.layers.set(1);
       proxy.userData.annotation = target;
-      scene.add(proxy);
+      ecosystemRoot.add(proxy);
       proxyMeshes.push(proxy);
     });
 
@@ -950,7 +958,8 @@ export function HeroAquaponicsScene({
       const hits = raycaster.intersectObjects(proxyMeshes, false);
       if (hits.length > 0) {
         const annotation = hits[0].object.userData.annotation as ProbeAnnotation;
-        _vec3.copy(annotation.position).project(camera);
+        ecosystemRoot.updateMatrixWorld();
+        _vec3.copy(annotation.position).applyMatrix4(ecosystemRoot.matrixWorld).project(camera);
         const screenX = ((_vec3.x + 1) / 2) * rect.width;
         const screenY = ((-_vec3.y + 1) / 2) * rect.height;
         renderer.domElement.style.cursor = 'pointer';
@@ -1000,7 +1009,7 @@ export function HeroAquaponicsScene({
     let idleBlend = 0;
     let idleYaw = 0;
     let idlePhase = 0;
-    let currentScale = 1;
+    let currentScale = BASE_FARM_SCALE;
     const projVec = new THREE.Vector3();
 
     const registerTimer = (id: number) => timers.push(id);
@@ -1019,11 +1028,11 @@ export function HeroAquaponicsScene({
         idleYaw += delta * 0.14 * idleBlend;
         idlePhase += delta * idleBlend;
         ecosystemRoot.rotation.y = idleYaw;
-        const targetScale = 1 + Math.sin(idlePhase * 0.48) * 0.036 * idleBlend;
+        const targetScale = BASE_FARM_SCALE * (1 + Math.sin(idlePhase * 0.48) * 0.036 * idleBlend);
         currentScale = THREE.MathUtils.damp(currentScale, targetScale, 2.2, delta);
         ecosystemRoot.scale.setScalar(currentScale);
       } else {
-        currentScale = THREE.MathUtils.damp(currentScale, 1, 3.0, delta);
+        currentScale = THREE.MathUtils.damp(currentScale, BASE_FARM_SCALE, 3.0, delta);
         ecosystemRoot.scale.setScalar(currentScale);
       }
 
@@ -1197,7 +1206,7 @@ export function HeroAquaponicsScene({
 
       {hoverInfo && (
         <div
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full squircle-inner border border-[var(--accent-gold)]/40 bg-[var(--green-900)]/95 px-3.5 py-2 text-left shadow-sm"
+          className="popup-animate pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full squircle-inner border border-[var(--accent-gold)]/40 bg-[var(--green-900)]/95 px-3.5 py-2 text-left shadow-sm"
           style={{ left: hoverInfo.x, top: hoverInfo.y }}
         >
           <p className="text-xs font-semibold text-[var(--cream)] whitespace-nowrap">

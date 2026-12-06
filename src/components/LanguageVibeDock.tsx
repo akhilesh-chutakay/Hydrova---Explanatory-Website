@@ -202,7 +202,7 @@ export function LanguageVibeDock({
         <div ref={rootRef} data-vibe-dock className="pointer-events-auto relative inline-block">
           {open && (
             <div
-              className={`absolute bottom-12 left-0 w-76 squircle-popup overflow-hidden p-4 ${popupGlassClass}`}
+              className={`popup-animate absolute bottom-12 left-0 w-76 squircle-popup overflow-hidden p-4 ${popupGlassClass}`}
               role="dialog"
               aria-label="Tone and language selector"
             >
@@ -210,14 +210,14 @@ export function LanguageVibeDock({
               <div>
                 <p
                   ref={voiceHeaderRef}
-                  className={`text-[10px] font-mono uppercase tracking-[0.16em] px-1 mb-2 ${
+                  className={`popup-item-animate text-[10px] font-mono uppercase tracking-[0.16em] px-1 mb-2 ${
                     voiceHeaderDark ? 'text-[var(--cream)]/85' : 'text-[var(--green-700)]'
                   }`}
                 >
                   Voice &amp; Slang
                 </p>
                 <div className="grid grid-cols-2 gap-1.5">
-                  {VIBE_OPTIONS.map((opt) => {
+                  {VIBE_OPTIONS.map((opt, idx) => {
                     const active = lang === 'en' && vibe === opt.key;
                     const itemDark = vibeDark[opt.key];
                     return (
@@ -231,7 +231,8 @@ export function LanguageVibeDock({
                           onChangeVibe(opt.key);
                           if (lang !== 'en') onChangeLang('en');
                         }}
-                        className={`text-left squircle-popup-inner px-3 py-2.5 text-xs transition-colors cursor-pointer ${
+                        style={{ animationDelay: `${idx * 24}ms` }}
+                        className={`popup-item-animate text-left squircle-popup-inner px-3 py-2.5 text-xs cursor-pointer ${
                           active
                             ? itemDark
                               ? 'bg-[var(--cream)] text-[var(--ink)] border border-[var(--accent-gold)]'
@@ -269,14 +270,15 @@ export function LanguageVibeDock({
               >
                 <p
                   ref={langHeaderRef}
-                  className={`text-[10px] font-mono uppercase tracking-[0.16em] px-1 mb-2 ${
+                  style={{ animationDelay: '75ms' }}
+                  className={`popup-item-animate text-[10px] font-mono uppercase tracking-[0.16em] px-1 mb-2 ${
                     langHeaderDark ? 'text-[var(--cream)]/85' : 'text-[var(--green-700)]'
                   }`}
                 >
                   Language
                 </p>
                 <div className="grid grid-cols-2 gap-1">
-                  {LANG_OPTIONS.map((opt) => {
+                  {LANG_OPTIONS.map((opt, idx) => {
                     const active = lang === opt.key;
                     const itemDark = langDark[opt.key];
                     return (
@@ -287,7 +289,8 @@ export function LanguageVibeDock({
                         }}
                         type="button"
                         onClick={() => onChangeLang(opt.key)}
-                        className={`flex items-center justify-between squircle-popup-btn px-2.5 py-2 text-xs transition-colors cursor-pointer ${
+                        style={{ animationDelay: `${95 + idx * 24}ms` }}
+                        className={`popup-item-animate flex items-center justify-between squircle-popup-btn px-2.5 py-2 text-xs cursor-pointer ${
                           active
                             ? itemDark
                               ? 'bg-[var(--green-600)]/65 font-semibold text-[var(--cream)] border border-[var(--accent-gold)]/50'
@@ -314,14 +317,14 @@ export function LanguageVibeDock({
             </div>
           )}
 
-          {/* Compact Circular Liquid Glass Corner Trigger with instant surface adaptability */}
+          {/* Compact Circular Liquid Glass Corner Trigger with instant surface adaptability & 3% pop */}
           <button
             type="button"
             data-dock-trigger="true"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-label="Change voice style or language"
-            className={`relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center transition-transform duration-150 active:scale-95 cursor-pointer ${triggerGlassClass}`}
+            className={`relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center cursor-pointer ${triggerGlassClass}`}
           >
             <Languages className="w-4 h-4" aria-hidden="true" />
           </button>

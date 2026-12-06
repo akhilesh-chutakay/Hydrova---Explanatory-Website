@@ -523,7 +523,7 @@ export function ResearchInsightsSection({
 
                 {/* Comparison Matrix */}
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
+                  <div className="hover-pop-box squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
                     <p className="text-xs font-mono uppercase tracking-wider text-[var(--green-700)]">
                       Aquaculture Loop Regime
                     </p>
@@ -537,7 +537,7 @@ export function ResearchInsightsSection({
                     </p>
                   </div>
 
-                  <div className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
+                  <div className="hover-pop-box squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
                     <p className="text-xs font-mono uppercase tracking-wider text-[var(--green-700)]">
                       Hydroponic Crop Regime
                     </p>
@@ -554,7 +554,7 @@ export function ResearchInsightsSection({
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <div className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
+                <div className="hover-pop-box squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
                   <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)]">
                     Stoichiometric Sizing Anchor
                   </p>

@@ -275,7 +275,7 @@ export function FeaturedResearchSection({
                         {pub.abstract}
                       </p>
 
-                      <p className="mt-3 text-xs text-[var(--ink)] leading-relaxed border border-[var(--accent-gold)]/40 bg-[var(--cream)] squircle-inner p-3">
+                      <p className="hover-pop-box mt-3 text-xs text-[var(--ink)] leading-relaxed border border-[var(--accent-gold)]/40 bg-[var(--cream)] squircle-inner p-3">
                         <span className="font-semibold">Key finding: </span>
                         {pub.keyFindings[0]}
                       </p>

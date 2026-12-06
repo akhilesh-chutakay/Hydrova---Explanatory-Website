@@ -88,7 +88,7 @@ export function CollaborationDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[var(--ink)]/55"
+      className="drawer-backdrop-animate fixed inset-0 z-50 flex justify-end bg-[var(--ink)]/55"
       role="dialog"
       aria-modal="true"
       aria-labelledby="collab-drawer-title"
@@ -96,7 +96,7 @@ export function CollaborationDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-xl h-full bg-[var(--cream)] text-[var(--ink)] border-l border-[var(--accent-gold)]/45 overflow-y-auto shadow-sm flex flex-col sm:rounded-l-[20px]">
+      <div className="drawer-panel-animate relative w-full max-w-xl h-full bg-[var(--cream)] text-[var(--ink)] border-l border-[var(--accent-gold)]/45 overflow-y-auto shadow-sm flex flex-col sm:rounded-l-[20px]">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--ink)]/12 bg-[var(--cream)] px-6 sm:px-8 py-4">
           <p className="text-xs font-mono text-[var(--green-700)]">
@@ -106,15 +106,15 @@ export function CollaborationDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close inquiry drawer"
-            className="squircle-btn p-2 text-[var(--green-700)] hover:bg-[var(--green-700)]/10 hover:text-[var(--ink)] transition-colors cursor-pointer"
+            className="squircle-btn p-2 text-[var(--green-700)] hover:bg-[var(--green-700)]/10 hover:text-[var(--ink)] cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-6 sm:p-8 flex-1">
+        <div className="popup-item-animate p-6 sm:p-8 flex-1" style={{ animationDelay: '70ms' }}>
           {submittedRecord ? (
-            <div className="squircle-card border border-[var(--accent-gold)]/55 bg-[var(--cream)] p-6 sm:p-8 space-y-4">
+            <div className="hover-pop-box squircle-card border border-[var(--accent-gold)]/55 bg-[var(--cream)] p-6 sm:p-8 space-y-4">
               <div className="flex items-center gap-2.5 text-[var(--green-700)]">
                 <CheckCircle2 className="w-5 h-5 text-[var(--accent-gold)]" aria-hidden="true" />
                 <span className="font-mono text-xs uppercase tracking-wider">

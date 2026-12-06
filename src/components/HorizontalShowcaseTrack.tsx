@@ -18,25 +18,25 @@ const TIER_PRICES = [
   { monthlyPrice: null, annualPrice: null, highlighted: false },
 ];
 
-// Maps vertical scroll (0..1) into horizontal slide progress (0..1) with magnetic dwell plateaus
-// at every panel and an extended hold gap at Pricing (0.76..1.00) so sections stick cleanly.
+// Maps vertical scroll (0..1) smoothly into horizontal slide progress (0..1)
+// with balanced panel rest zones and wide transition ramps.
 function mapTrackToSlideProgress(raw: number): number {
-  if (raw <= 0.08) return 0;
-  if (raw <= 0.24) return ((raw - 0.08) / 0.16) * (1 / 3);
-  if (raw <= 0.34) return 1 / 3;
-  if (raw <= 0.50) return 1 / 3 + ((raw - 0.34) / 0.16) * (1 / 3);
-  if (raw <= 0.60) return 2 / 3;
-  if (raw <= 0.76) return 2 / 3 + ((raw - 0.60) / 0.16) * (1 / 3);
+  if (raw <= 0.06) return 0;
+  if (raw <= 0.28) return ((raw - 0.06) / 0.22) * (1 / 3);
+  if (raw <= 0.37) return 1 / 3;
+  if (raw <= 0.59) return 1 / 3 + ((raw - 0.37) / 0.22) * (1 / 3);
+  if (raw <= 0.68) return 2 / 3;
+  if (raw <= 0.90) return 2 / 3 + ((raw - 0.68) / 0.22) * (1 / 3);
   return 1;
 }
 
 // Target raw progress centers for jumping cleanly into each panel
-export const PANEL_JUMP_PROGRESS = [0.04, 0.29, 0.55, 0.80] as const;
+export const PANEL_JUMP_PROGRESS = [0.02, 0.325, 0.635, 0.95] as const;
 
 const RAMPS = [
-  { pairIndex: 0, start: 0.08, end: 0.24 },
-  { pairIndex: 1, start: 0.34, end: 0.50 },
-  { pairIndex: 2, start: 0.60, end: 0.76 },
+  { pairIndex: 0, start: 0.06, end: 0.28 },
+  { pairIndex: 1, start: 0.37, end: 0.59 },
+  { pairIndex: 2, start: 0.68, end: 0.90 },
 ] as const;
 
 function getRampState(raw: number): { pairIndex: number; localT: number } | null {
@@ -58,23 +58,36 @@ export function HorizontalShowcaseTrack({
   onActivePanelChange,
   trackRef,
 }: HorizontalShowcaseTrackProps) {
-  const [rawProgress, setRawProgress] = useState(0);
-  const [exitCharge, setExitCharge] = useState(0);
+  const [activePanelIndex, setActivePanelIndex] = useState(0);
   const [billingAnnual, setBillingAnnual] = useState(true);
 
-  const exitChargeRef = useRef(0);
-  const decayTimerRef = useRef<number | null>(null);
-  const snappingExitRef = useRef(false);
+  const stripRef = useRef<HTMLDivElement | null>(null);
+
+  const targetSlideRef = useRef(0);
+  const currentSlideRef = useRef(0);
   const autoSnappingRef = useRef(false);
-  const snapResetTimerRef = useRef<number | null>(null);
-  const idleSnapTimerRef = useRef<number | null>(null);
-  const lastRawRef = useRef(0);
+  const settleTimerRef = useRef<number | null>(null);
+  const lastYRef = useRef(0);
+  const lastWheelAtRef = useRef(0);
   const scrollDirRef = useRef<1 | -1>(1);
   const pointerDownRef = useRef(false);
+  const activePanelRef = useRef(0);
 
   const panelCount = 4;
 
-  const snapToPanelIndex = (panelIdx: number) => {
+  const runSnapScroll = (targetY: number, easing: 'inOut' | 'out' = 'out', durationMs = 540) => {
+    autoSnappingRef.current = true;
+    smoothScrollToY(
+      targetY,
+      durationMs,
+      () => {
+        autoSnappingRef.current = false;
+      },
+      easing
+    );
+  };
+
+  const snapToPanelIndex = (panelIdx: number, easing: 'inOut' | 'out' = 'out') => {
     const el = trackRef.current;
     if (!el) return;
     const clampedIdx = Math.max(0, Math.min(panelCount - 1, panelIdx));
@@ -83,208 +96,194 @@ export function HorizontalShowcaseTrack({
     const trackTop = el.getBoundingClientRect().top + window.scrollY;
     const targetY = trackTop + PANEL_JUMP_PROGRESS[clampedIdx] * maxScroll;
 
-    autoSnappingRef.current = true;
-    if (snapResetTimerRef.current) window.clearTimeout(snapResetTimerRef.current);
-    smoothScrollToY(targetY, 740, () => {
-      autoSnappingRef.current = false;
-    });
+    runSnapScroll(targetY, easing, 540);
   };
 
   useEffect(() => {
-    const onPointerDown = () => {
-      pointerDownRef.current = true;
-    };
-    const onPointerUp = () => {
-      pointerDownRef.current = false;
-    };
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointerup', onPointerUp);
-    };
-  }, []);
+    let scrollRafId = 0;
+    let motionRafId = 0;
+    let lastTime = performance.now();
 
-  useEffect(() => {
-    let rafId = 0;
+    const applyTransform = (slide: number) => {
+      if (stripRef.current) {
+        stripRef.current.style.transform = `translate3d(-${slide * (panelCount - 1) * 100}vw, 0, 0)`;
+      }
+    };
 
-    const tryIdleSnap = () => {
-      if (autoSnappingRef.current || snappingExitRef.current || pointerDownRef.current) return;
+    const runDampedMotion = () => {
+      const now = performance.now();
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      const factor = 1 - Math.exp(-16 * dt);
+      const nextSlide =
+        currentSlideRef.current + (targetSlideRef.current - currentSlideRef.current) * factor;
+      currentSlideRef.current = nextSlide;
+
+      const idx = Math.min(panelCount - 1, Math.round(nextSlide * (panelCount - 1)));
+      if (idx !== activePanelRef.current) {
+        activePanelRef.current = idx;
+        setActivePanelIndex(idx);
+        onActivePanelChange?.(idx);
+        window.dispatchEvent(new Event('hydrova-layout-moved'));
+      }
+
+      applyTransform(nextSlide);
+
+      if (Math.abs(targetSlideRef.current - nextSlide) > 0.00015) {
+        motionRafId = window.requestAnimationFrame(runDampedMotion);
+      } else {
+        currentSlideRef.current = targetSlideRef.current;
+        applyTransform(targetSlideRef.current);
+        motionRafId = 0;
+      }
+    };
+
+    const ensureMotion = () => {
+      if (!motionRafId) {
+        lastTime = performance.now();
+        motionRafId = window.requestAnimationFrame(runDampedMotion);
+      }
+    };
+
+    const tryNaturalSnap = () => {
+      if (autoSnappingRef.current || pointerDownRef.current) return;
+      const elapsedSinceWheel = performance.now() - lastWheelAtRef.current;
+      if (elapsedSinceWheel < 95) {
+        if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = window.setTimeout(tryNaturalSnap, 100 - elapsedSinceWheel + 8);
+        return;
+      }
+
       const el = trackRef.current;
       if (!el) return;
       const stickyHeight = Math.max(1, window.innerHeight);
       const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
       const rect = el.getBoundingClientRect();
-      if (rect.top > 0 || rect.bottom < stickyHeight) return;
+      const trackTop = rect.top + window.scrollY;
+      const trackExitY = trackTop + maxScroll;
+      const y = window.scrollY;
 
-      const scrolled = Math.max(0, -rect.top);
-      const clamped = Math.max(0, Math.min(1, scrolled / maxScroll));
-      const ramp = getRampState(clamped);
-      if (!ramp) return;
+      // 1) Inside the horizontal showcase track: 65% natural snap between panels
+      if (rect.top <= 0 && rect.bottom >= stickyHeight) {
+        const clamped = Math.max(0, Math.min(1, -rect.top / maxScroll));
+        const ramp = getRampState(clamped);
+        if (!ramp) return;
 
-      const targetIdx = ramp.localT >= 0.5 ? ramp.pairIndex + 1 : ramp.pairIndex;
-      snapToPanelIndex(targetIdx);
+        const targetIdx =
+          scrollDirRef.current > 0
+            ? ramp.localT >= 0.65
+              ? ramp.pairIndex + 1
+              : ramp.pairIndex
+            : ramp.localT <= 0.35
+              ? ramp.pairIndex
+              : ramp.pairIndex + 1;
+
+        snapToPanelIndex(targetIdx, 'out');
+        return;
+      }
+
+      // 2) Natural vertical transition between Pricing (Panel 4) and Footer
+      const docMaxY = Math.max(0, document.documentElement.scrollHeight - stickyHeight);
+      if (y > trackExitY + 8 && y < docMaxY - 8 && docMaxY > trackExitY + 24) {
+        const exitFraction = (y - trackExitY) / (docMaxY - trackExitY);
+        const targetY =
+          scrollDirRef.current > 0
+            ? exitFraction >= 0.65
+              ? docMaxY
+              : trackExitY
+            : exitFraction <= 0.35
+              ? trackExitY
+              : docMaxY;
+
+        runSnapScroll(targetY, 'out', 540);
+      }
+    };
+
+    const scheduleSettleSnap = (delay = 105) => {
+      if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = window.setTimeout(tryNaturalSnap, delay);
     };
 
     const update = () => {
-      rafId = 0;
+      scrollRafId = 0;
       const el = trackRef.current;
       if (!el) return;
+
+      const y = window.scrollY;
+      if (y !== lastYRef.current) {
+        scrollDirRef.current = y > lastYRef.current ? 1 : -1;
+        lastYRef.current = y;
+      }
+
       const stickyHeight = Math.max(1, window.innerHeight);
       const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
       const rect = el.getBoundingClientRect();
       const scrolled = Math.max(0, -rect.top);
       const clamped = Math.max(0, Math.min(1, scrolled / maxScroll));
 
-      if (clamped !== lastRawRef.current) {
-        scrollDirRef.current = clamped > lastRawRef.current ? 1 : -1;
-        lastRawRef.current = clamped;
-      }
+      targetSlideRef.current = mapTrackToSlideProgress(clamped);
+      ensureMotion();
 
-      setRawProgress(clamped);
-
-      // Inside active sticky track: enforce >85% auto-snap cleanly without stopping mid-glide
-      if (rect.top <= 0 && rect.bottom >= stickyHeight && !autoSnappingRef.current && !snappingExitRef.current) {
-        const ramp = getRampState(clamped);
-        if (ramp) {
-          if (scrollDirRef.current > 0 && ramp.localT >= 0.85) {
-            if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
-            snapToPanelIndex(ramp.pairIndex + 1);
-            return;
+      if (!autoSnappingRef.current && !pointerDownRef.current) {
+        if (rect.top <= 0 && rect.bottom >= stickyHeight && getRampState(clamped)) {
+          scheduleSettleSnap(105);
+        } else {
+          const trackTop = rect.top + y;
+          const trackExitY = trackTop + maxScroll;
+          const docMaxY = Math.max(0, document.documentElement.scrollHeight - stickyHeight);
+          if (y > trackExitY + 8 && y < docMaxY - 8) {
+            scheduleSettleSnap(105);
           }
-          if (scrollDirRef.current < 0 && ramp.localT <= 0.15) {
-            if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
-            snapToPanelIndex(ramp.pairIndex);
-            return;
-          }
-
-          if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
-          idleSnapTimerRef.current = window.setTimeout(tryIdleSnap, 175);
-        } else if (idleSnapTimerRef.current) {
-          window.clearTimeout(idleSnapTimerRef.current);
         }
       }
     };
 
     const schedule = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(update);
+      if (!scrollRafId) {
+        scrollRafId = window.requestAnimationFrame(update);
       }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > 0.5) {
+        scrollDirRef.current = e.deltaY > 0 ? 1 : -1;
+      }
+      lastWheelAtRef.current = performance.now();
+      scheduleSettleSnap(105);
+    };
+
+    const onPointerDown = () => {
+      pointerDownRef.current = true;
+    };
+
+    const onPointerUp = () => {
+      pointerDownRef.current = false;
+      scheduleSettleSnap(45);
     };
 
     update();
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('scrollend', tryIdleSnap, { passive: true });
+    window.addEventListener('scrollend', tryNaturalSnap, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
     window.addEventListener('resize', schedule);
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      if (idleSnapTimerRef.current) window.clearTimeout(idleSnapTimerRef.current);
-      if (snapResetTimerRef.current) window.clearTimeout(snapResetTimerRef.current);
+      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
+      if (motionRafId) window.cancelAnimationFrame(motionRafId);
+      if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('scrollend', tryIdleSnap);
+      window.removeEventListener('scrollend', tryNaturalSnap);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('resize', schedule);
     };
-  }, [trackRef]);
-
-  // Tactile scroll resistance gate at Pricing with smooth release decay & silky snap to footer
-  useEffect(() => {
-    let decayRafId: number | null = null;
-
-    const startSmoothDecay = () => {
-      if (decayRafId !== null) window.cancelAnimationFrame(decayRafId);
-      const decayStep = () => {
-        if (exitChargeRef.current <= 0.005) {
-          exitChargeRef.current = 0;
-          setExitCharge(0);
-          decayRafId = null;
-          return;
-        }
-        exitChargeRef.current *= 0.86;
-        setExitCharge(exitChargeRef.current);
-        decayRafId = window.requestAnimationFrame(decayStep);
-      };
-      decayRafId = window.requestAnimationFrame(decayStep);
-    };
-
-    const onWheel = (e: WheelEvent) => {
-      if (snappingExitRef.current) return;
-      const el = trackRef.current;
-      if (!el) return;
-
-      const stickyHeight = Math.max(1, window.innerHeight);
-      const maxScroll = Math.max(1, el.offsetHeight - stickyHeight);
-      const trackTop = el.getBoundingClientRect().top + window.scrollY;
-      const pricingHoldStartY = trackTop + maxScroll * 0.78;
-      const trackExitY = trackTop + maxScroll;
-      const y = window.scrollY;
-
-      if (e.deltaY > 0 && y >= pricingHoldStartY && y < trackExitY - 24) {
-        e.preventDefault();
-        if (decayRafId !== null) {
-          window.cancelAnimationFrame(decayRafId);
-          decayRafId = null;
-        }
-        const nextCharge = Math.min(1, exitChargeRef.current + Math.abs(e.deltaY) / 360);
-        exitChargeRef.current = nextCharge;
-        setExitCharge(nextCharge);
-
-        if (decayTimerRef.current) window.clearTimeout(decayTimerRef.current);
-
-        // Snap smoothly past Pricing to Footer once exit push exceeds 85%
-        if (nextCharge >= 0.85) {
-          snappingExitRef.current = true;
-          exitChargeRef.current = 0;
-          setExitCharge(0);
-          const footerTarget = Math.min(
-            document.documentElement.scrollHeight - window.innerHeight,
-            trackExitY + 500
-          );
-          smoothScrollToY(footerTarget, 780, () => {
-            snappingExitRef.current = false;
-          });
-          return;
-        }
-
-        decayTimerRef.current = window.setTimeout(startSmoothDecay, 220);
-      } else if (e.deltaY < 0 && exitChargeRef.current > 0) {
-        if (decayTimerRef.current) window.clearTimeout(decayTimerRef.current);
-        startSmoothDecay();
-      }
-    };
-
-    window.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      if (decayTimerRef.current) window.clearTimeout(decayTimerRef.current);
-      if (decayRafId !== null) window.cancelAnimationFrame(decayRafId);
-    };
-  }, [trackRef]);
-
-  const slideProgress = mapTrackToSlideProgress(rawProgress);
-  const activePanelIndex = Math.min(
-    panelCount - 1,
-    Math.round(slideProgress * (panelCount - 1))
-  );
-
-  // Subtle exit tension compression only during the Pricing exit gate
-  const rawExitFactor =
-    rawProgress <= 0.84 ? 0 : Math.min(1, (rawProgress - 0.84) / 0.16);
-  const pricingTension = Math.min(1, Math.max(rawExitFactor, exitCharge));
-
-  useEffect(() => {
-    onActivePanelChange?.(activePanelIndex);
-  }, [activePanelIndex, onActivePanelChange]);
-
-  useEffect(() => {
-    window.dispatchEvent(new Event('hydrova-layout-moved'));
-  }, [slideProgress, activePanelIndex]);
+  }, [trackRef, onActivePanelChange]);
 
   const jumpToPanel = (panelIdx: number) => {
-    snappingExitRef.current = true;
-    window.setTimeout(() => {
-      snappingExitRef.current = false;
-    }, 650);
-    snapToPanelIndex(panelIdx);
+    snapToPanelIndex(panelIdx, 'inOut');
   };
 
   const p1 = copy.panels.panel1;
@@ -298,24 +297,19 @@ export function HorizontalShowcaseTrack({
       id="automation"
       data-nav-surface={activePanelIndex === 2 ? 'dark' : 'light'}
       className="relative bg-[var(--cream)] text-[var(--ink)]"
-      style={{ height: '600vh' }}
+      style={{ height: '540vh' }}
       aria-label="Hydrova Automation and Pricing"
     >
       <div
-        className="sticky top-0 h-dvh w-full overflow-hidden flex flex-col will-change-transform origin-center transition-transform duration-150 ease-out"
-        style={{
-          transform:
-            activePanelIndex === 3 && pricingTension > 0
-              ? `scale(${1 - Math.pow(pricingTension, 1.8) * 0.035})`
-              : 'scale(1)',
-        }}
+        className="sticky top-0 h-dvh w-full overflow-hidden flex flex-col"
       >
-        {/* Horizontal Sliding Strip driven smoothly by vertical scroll */}
+        {/* Horizontal Sliding Strip driven smoothly via damped rAF GPU translate3d */}
         <div
-          className="flex-1 min-h-0 flex will-change-transform transition-transform duration-150 ease-out"
+          ref={stripRef}
+          className="flex-1 min-h-0 flex will-change-transform"
           style={{
             width: `${panelCount * 100}vw`,
-            transform: `translate3d(-${slideProgress * (panelCount - 1) * 100}vw, 0, 0)`,
+            transform: 'translate3d(0vw, 0, 0)',
           }}
         >
           {/* PANEL 1: WHAT HYDROVA RUNS (Scaled cleanly so headline + 4 cards fit completely without clipping) */}
@@ -340,7 +334,7 @@ export function HorizontalShowcaseTrack({
                 {p1.tasks.map((task) => (
                   <div
                     key={task.code}
-                    className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-5 flex flex-col justify-between gap-3"
+                    className="hover-pop-box squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-5 flex flex-col justify-between gap-3"
                   >
                     <div>
                       <span className="font-mono text-[11px] text-[var(--green-700)] tabular-nums">
@@ -391,7 +385,7 @@ export function HorizontalShowcaseTrack({
                 {p2.moments.map((item) => (
                   <div
                     key={item.time}
-                    className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-5 sm:p-6 flex flex-col justify-between gap-4"
+                    className="hover-pop-box squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-5 sm:p-6 flex flex-col justify-between gap-4"
                   >
                     <div>
                       <p className="text-[11px] font-mono text-[var(--green-700)] mb-2">{item.time}</p>
@@ -450,7 +444,7 @@ export function HorizontalShowcaseTrack({
                   {p3.specs.map((spec) => (
                     <div
                       key={spec.label}
-                      className="squircle-card border border-[var(--accent-gold)]/35 bg-[var(--green-700)] p-4 sm:p-5"
+                      className="hover-pop-box squircle-card border border-[var(--accent-gold)]/35 bg-[var(--green-700)] p-4 sm:p-5"
                     >
                       <p className="text-[10px] font-mono uppercase tracking-wider text-[var(--cream)]/85">
                         {spec.label}
@@ -527,7 +521,7 @@ export function HorizontalShowcaseTrack({
                     <div
                       key={tier.name}
                       data-nav-surface={meta.highlighted ? 'dark' : 'light'}
-                      className={`squircle-card border p-5 flex flex-col justify-between gap-4 ${
+                      className={`hover-pop-box squircle-card border p-5 flex flex-col justify-between gap-4 ${
                         meta.highlighted
                           ? 'bg-[var(--green-900)] text-[var(--cream)] border-[var(--accent-gold)]'
                           : 'bg-[var(--cream)] text-[var(--ink)] border-[var(--ink)]/14'
@@ -629,11 +623,7 @@ export function HorizontalShowcaseTrack({
                 ))}
               </div>
               <span className="tabular-nums shrink-0 hidden sm:inline">
-                {activePanelIndex === panelCount - 1
-                  ? pricingTension > 0.08
-                    ? p4.keepPushingHint
-                    : p4.scrollHint
-                  : p4.scrollHint}
+                {p4.scrollHint}
               </span>
             </div>
           </div>

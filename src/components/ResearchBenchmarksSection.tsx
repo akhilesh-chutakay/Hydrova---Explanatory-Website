@@ -175,7 +175,7 @@ export function ResearchBenchmarksSection({
               return (
                 <article
                   key={item.id}
-                  className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 flex flex-col justify-between"
+                  className="hover-pop-box squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[var(--green-700)]">
@@ -256,7 +256,7 @@ export function ResearchBenchmarksSection({
         )}
 
         {/* Methodology & Limitations */}
-        <div className="mt-10 squircle-card border border-[var(--accent-gold)]/40 bg-[var(--cream)] p-6 sm:p-8">
+        <div className="hover-pop-box mt-10 squircle-card border border-[var(--accent-gold)]/40 bg-[var(--cream)] p-6 sm:p-8">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-[var(--accent-gold)] shrink-0 mt-0.5" aria-hidden="true" />
             <div>

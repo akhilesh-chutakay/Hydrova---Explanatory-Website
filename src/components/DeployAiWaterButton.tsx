@@ -390,7 +390,7 @@ export const DeployAiWaterButton = forwardRef<HTMLButtonElement, DeployAiWaterBu
         onPointerMove={(e) => updatePointer(e, true)}
         onPointerLeave={(e) => updatePointer(e, false)}
         onClick={handleClick}
-        className={`group relative overflow-hidden squircle-btn border-0 hover:-translate-y-[1px] active:scale-[0.98] px-4 py-2 text-xs font-semibold transition-transform duration-200 whitespace-nowrap shrink-0 cursor-pointer ${adaptiveBaseClass}`}
+        className={`group relative overflow-hidden squircle-btn border-0 px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${adaptiveBaseClass}`}
       >
         <canvas
           ref={canvasRef}

@@ -240,7 +240,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                 </p>
 
                 {/* Prerequisites Checklist */}
-                <div className="mt-8 squircle-inner border border-[var(--ink)]/12 bg-[var(--cream)] p-5 sm:p-6">
+                <div className="hover-pop-box mt-8 squircle-inner border border-[var(--ink)]/12 bg-[var(--cream)] p-5 sm:p-6">
                   <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-3">
                     Required Components &amp; Inputs
                   </p>
@@ -262,7 +262,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                   {activePhase.slots.map((slot) => (
                     <div
                       key={slot.heading}
-                      className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5"
+                      className="hover-pop-box squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5"
                     >
                       <p className="text-xs font-mono uppercase tracking-wider text-[var(--green-700)] mb-2">
                         {slot.heading}
