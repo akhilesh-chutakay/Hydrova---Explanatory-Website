@@ -214,42 +214,42 @@
 }
 
 .squircle {
-  border-radius: 24px;
-}
-
-.squircle-bar {
   border-radius: 20px;
 }
 
+.squircle-bar {
+  border-radius: 17px;
+}
+
 .squircle-popup {
-  border-radius: 36px;
+  border-radius: 31px;
   corner-shape: squircle;
 }
 
 .squircle-popup-inner {
-  border-radius: 20px;
+  border-radius: 17px;
   corner-shape: squircle;
 }
 
 .squircle-popup-btn {
-  border-radius: 16px;
+  border-radius: 14px;
   corner-shape: squircle;
 }
 
 .squircle-card-lg {
-  border-radius: 28px;
-}
-
-.squircle-card {
   border-radius: 24px;
 }
 
+.squircle-card {
+  border-radius: 20px;
+}
+
 .squircle-inner {
-  border-radius: 16px;
+  border-radius: 14px;
 }
 
 .squircle-btn {
-  border-radius: 12px;
+  border-radius: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {

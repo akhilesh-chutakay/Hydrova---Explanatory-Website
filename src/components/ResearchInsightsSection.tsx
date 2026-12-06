@@ -296,7 +296,7 @@ export function ResearchInsightsSection({
                     </path>
 
                     {/* Node 1: Fish Excretion */}
-                    <rect x="16" y="42" width="134" height="100" rx="20" fill="#163325" stroke="#5d7a67" />
+                    <rect x="16" y="42" width="134" height="100" rx="17" fill="#163325" stroke="#5d7a67" />
                     <text x="83" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
                       STAGE 01
                     </text>
@@ -308,7 +308,7 @@ export function ResearchInsightsSection({
                     </text>
 
                     {/* Node 2: Nitrosomonas */}
-                    <rect x="228" y="42" width="130" height="100" rx="20" fill="#163325" stroke="#5d7a67" />
+                    <rect x="228" y="42" width="130" height="100" rx="17" fill="#163325" stroke="#5d7a67" />
                     <text x="293" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
                       AOB BIOFILM
                     </text>
@@ -320,7 +320,7 @@ export function ResearchInsightsSection({
                     </text>
 
                     {/* Node 3: Nitrospira */}
-                    <rect x="436" y="42" width="130" height="100" rx="20" fill="#163325" stroke="#5d7a67" />
+                    <rect x="436" y="42" width="130" height="100" rx="17" fill="#163325" stroke="#5d7a67" />
                     <text x="501" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
                       NOB BIOFILM
                     </text>
@@ -332,7 +332,7 @@ export function ResearchInsightsSection({
                     </text>
 
                     {/* Node 4: Plant Uptake */}
-                    <rect x="628" y="42" width="118" height="100" rx="20" fill="#1b3d2d" stroke="#8fb59f" />
+                    <rect x="628" y="42" width="118" height="100" rx="17" fill="#1b3d2d" stroke="#8fb59f" />
                     <text x="687" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
                       RHIZOSPHERE
                     </text>
