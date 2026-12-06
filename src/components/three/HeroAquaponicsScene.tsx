@@ -398,6 +398,19 @@ export function HeroAquaponicsScene({
       thickness: 0.4,
       depthWrite: false,
     });
+    const tankWaterMat = new THREE.MeshPhysicalMaterial({
+      color: '#0068FF',
+      emissive: '#0048EE',
+      emissiveIntensity: 0.56,
+      metalness: 0.0,
+      roughness: 0.14,
+      ior: 1.333,
+      clearcoat: 0.34,
+      clearcoatRoughness: 0.16,
+      transparent: true,
+      opacity: 0.44,
+      depthWrite: false,
+    });
     const waterVolumeMat = new THREE.MeshPhysicalMaterial({
       color: '#006EFF',
       emissive: '#004DFF',
@@ -442,7 +455,7 @@ export function HeroAquaponicsScene({
 
     const tankWater = new THREE.Mesh(
       new THREE.CylinderGeometry(1.64, 1.64, 1.62, 40),
-      waterVolumeMat
+      tankWaterMat
     );
     tankWater.position.set(tankPos.x, 1.05, tankPos.z);
     tankWater.renderOrder = 1;
@@ -618,31 +631,89 @@ export function HeroAquaponicsScene({
       layerGroups.water.add(tube);
     });
 
-    // 2. FISH COHORT
+    // 2. FISH COHORT (Colorful varied koi & tropical school clearly visible through the blue tank water)
     const fishSpecs = [
-      { radius: 0.85, y: 0.88, speed: 0.55, phase: 0.0, scale: 1.05 },
-      { radius: 1.05, y: 1.18, speed: 0.46, phase: 1.3, scale: 0.92 },
-      { radius: 0.68, y: 1.38, speed: 0.64, phase: 2.5, scale: 0.85 },
-      { radius: 1.18, y: 0.72, speed: 0.41, phase: 3.6, scale: 1.1 },
-      { radius: 0.92, y: 1.05, speed: 0.52, phase: 4.8, scale: 0.96 },
-      { radius: 0.75, y: 1.5, speed: 0.58, phase: 5.5, scale: 0.82 },
+      {
+        radius: 1.05,
+        y: 1.02,
+        speed: 0.55,
+        phase: 0.0,
+        scale: 1.5,
+        bodyColor: '#FF5733',
+        finColor: '#FFD166',
+        stripeColor: '#FFF5E1',
+      },
+      {
+        radius: 1.18,
+        y: 1.32,
+        speed: 0.46,
+        phase: 1.3,
+        scale: 1.36,
+        bodyColor: '#10F0A4',
+        finColor: '#56E8FF',
+        stripeColor: '#FFE066',
+      },
+      {
+        radius: 0.82,
+        y: 1.5,
+        speed: 0.64,
+        phase: 2.5,
+        scale: 1.26,
+        bodyColor: '#FF4D94',
+        finColor: '#FFB703',
+        stripeColor: '#FFF0F6',
+      },
+      {
+        radius: 1.24,
+        y: 0.84,
+        speed: 0.41,
+        phase: 3.6,
+        scale: 1.56,
+        bodyColor: '#FFC300',
+        finColor: '#FF6B35',
+        stripeColor: '#FFFFFF',
+      },
+      {
+        radius: 1.02,
+        y: 1.18,
+        speed: 0.52,
+        phase: 4.8,
+        scale: 1.38,
+        bodyColor: '#9B6BFF',
+        finColor: '#38E8FF',
+        stripeColor: '#FFE699',
+      },
+      {
+        radius: 0.86,
+        y: 1.62,
+        speed: 0.58,
+        phase: 5.5,
+        scale: 1.22,
+        bodyColor: '#7BFF2E',
+        finColor: '#FFD166',
+        stripeColor: '#F0FFF4',
+      },
     ];
 
-    const fishBodyMat = new THREE.MeshStandardMaterial({
-      color: cGold,
-      emissive: cGold,
-      emissiveIntensity: 0.38,
-      roughness: 0.26,
-      metalness: 0.32,
-    });
-    const fishFinColor = new THREE.Color(cGold).lerp(new THREE.Color(cCream), 0.28);
-    const fishFinMat = new THREE.MeshStandardMaterial({
-      color: fishFinColor,
-      emissive: cGold,
-      emissiveIntensity: 0.22,
-      roughness: 0.42,
-      metalness: 0.14,
-    });
+    const fishBodyGeo = new THREE.SphereGeometry(0.14, 18, 12);
+    fishBodyGeo.scale(1.9, 0.92, 0.58);
+
+    const fishStripeGeo = new THREE.TorusGeometry(0.115, 0.022, 8, 22);
+    fishStripeGeo.rotateY(Math.PI / 2);
+    fishStripeGeo.scale(1.0, 1.08, 0.66);
+
+    const fishDorsalGeo = new THREE.ConeGeometry(0.06, 0.14, 4);
+    fishDorsalGeo.scale(1.6, 1, 0.3);
+
+    const fishTailGeo = new THREE.ConeGeometry(0.088, 0.18, 4);
+    fishTailGeo.scale(0.35, 1.38, 1);
+    fishTailGeo.rotateZ(-Math.PI / 2);
+
+    const fishPectoralGeo = new THREE.ConeGeometry(0.036, 0.09, 4);
+    fishPectoralGeo.scale(0.35, 1.0, 0.9);
+    fishPectoralGeo.rotateZ(-Math.PI / 2.6);
+
+    const fishEyeGeo = new THREE.SphereGeometry(0.018, 8, 8);
 
     const fishActors: {
       group: THREE.Group;
@@ -655,24 +726,62 @@ export function HeroAquaponicsScene({
 
     fishSpecs.forEach((spec) => {
       const fishGroup = new THREE.Group();
-      const bodyGeo = new THREE.SphereGeometry(0.14, 16, 12);
-      bodyGeo.scale(1.9, 0.92, 0.58);
-      const body = new THREE.Mesh(bodyGeo, fishBodyMat);
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: spec.bodyColor,
+        emissive: spec.bodyColor,
+        emissiveIntensity: 1.12,
+        roughness: 0.18,
+        metalness: 0.12,
+      });
+      const finMat = new THREE.MeshStandardMaterial({
+        color: spec.finColor,
+        emissive: spec.finColor,
+        emissiveIntensity: 0.95,
+        roughness: 0.45,
+        metalness: 0.05,
+      });
+      const stripeMat = new THREE.MeshStandardMaterial({
+        color: spec.stripeColor,
+        emissive: spec.stripeColor,
+        emissiveIntensity: 0.78,
+        roughness: 0.28,
+        metalness: 0.08,
+      });
+
+      const body = new THREE.Mesh(fishBodyGeo, bodyMat);
       fishGroup.add(body);
 
-      const dorsalGeo = new THREE.ConeGeometry(0.06, 0.14, 4);
-      dorsalGeo.scale(1.6, 1, 0.3);
-      const dorsal = new THREE.Mesh(dorsalGeo, fishFinMat);
+      const stripe = new THREE.Mesh(fishStripeGeo, stripeMat);
+      stripe.position.set(0.03, 0, 0);
+      fishGroup.add(stripe);
+
+      const dorsal = new THREE.Mesh(fishDorsalGeo, finMat);
       dorsal.position.set(-0.02, 0.13, 0);
       dorsal.rotation.z = 0.25;
       fishGroup.add(dorsal);
 
-      const tailGeo = new THREE.ConeGeometry(0.08, 0.17, 4);
-      tailGeo.scale(0.35, 1.3, 1);
-      tailGeo.rotateZ(-Math.PI / 2);
-      const tail = new THREE.Mesh(tailGeo, fishFinMat);
+      const tail = new THREE.Mesh(fishTailGeo, finMat);
       tail.position.set(-0.27, 0, 0);
       fishGroup.add(tail);
+
+      const pectLeft = new THREE.Mesh(fishPectoralGeo, finMat);
+      pectLeft.position.set(0.06, -0.04, 0.075);
+      pectLeft.rotation.y = 0.45;
+      fishGroup.add(pectLeft);
+
+      const pectRight = new THREE.Mesh(fishPectoralGeo, finMat);
+      pectRight.position.set(0.06, -0.04, -0.075);
+      pectRight.rotation.y = -0.45;
+      fishGroup.add(pectRight);
+
+      const eyeLeft = new THREE.Mesh(fishEyeGeo, darkSlateMat);
+      eyeLeft.position.set(0.18, 0.03, 0.052);
+      fishGroup.add(eyeLeft);
+
+      const eyeRight = new THREE.Mesh(fishEyeGeo, darkSlateMat);
+      eyeRight.position.set(0.18, 0.03, -0.052);
+      fishGroup.add(eyeRight);
 
       fishGroup.scale.setScalar(spec.scale);
       layerGroups.fish.add(fishGroup);

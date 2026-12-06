@@ -341,6 +341,17 @@
   }
 }
 
+@keyframes hydrovaHeroStageEnter {
+  from {
+    opacity: 0.18;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .popup-animate {
   animation: hydrovaPopupEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -355,6 +366,10 @@
 
 .drawer-panel-animate {
   animation: hydrovaDrawerSlideIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-stage-enter {
+  animation: hydrovaHeroStageEnter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 button,

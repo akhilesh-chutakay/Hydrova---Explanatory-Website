@@ -146,7 +146,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
       {/* Page Hero Band */}
       <section
         data-nav-surface="dark"
-        className="bg-[var(--green-900)] text-[var(--cream)] pt-28 pb-16 lg:pt-32 lg:pb-20 border-b border-[var(--accent-gold)]/25"
+        className="bg-[var(--green-900)] text-[var(--cream)] pt-[136px] pb-16 lg:pb-20 border-b border-[var(--accent-gold)]/25"
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-10">
           <button

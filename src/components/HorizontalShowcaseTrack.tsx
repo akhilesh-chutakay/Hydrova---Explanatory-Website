@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import type { SiteCopy } from '../data/copyCatalog';
 import type { AppPageKey } from './PageFooter';
 import { smoothScrollToY } from '../utils/smoothScroll';
@@ -9,6 +9,8 @@ export interface HorizontalShowcaseTrackProps {
   onNavigatePage: (page: AppPageKey) => void;
   onRequestDeployment: (planName?: string) => void;
   onActivePanelChange?: (panelIndex: number) => void;
+  onStepPrevSection?: () => void;
+  onStepNextSection?: () => void;
   trackRef: React.RefObject<HTMLElement | null>;
 }
 
@@ -56,6 +58,8 @@ export function HorizontalShowcaseTrack({
   onNavigatePage,
   onRequestDeployment,
   onActivePanelChange,
+  onStepPrevSection,
+  onStepNextSection,
   trackRef,
 }: HorizontalShowcaseTrackProps) {
   const [activePanelIndex, setActivePanelIndex] = useState(0);
@@ -312,10 +316,10 @@ export function HorizontalShowcaseTrack({
             transform: 'translate3d(0vw, 0, 0)',
           }}
         >
-          {/* PANEL 1: WHAT HYDROVA RUNS (Scaled cleanly so headline + 4 cards fit completely without clipping) */}
+          {/* PANEL 1: WHAT HYDROVA RUNS (Maintains 136px top margin below tabbar) */}
           <div
             data-nav-surface="light"
-            className="w-screen h-full shrink-0 overflow-y-auto pt-20 pb-4 px-6 sm:px-10"
+            className="w-screen h-full shrink-0 overflow-y-auto pt-[136px] pb-4 px-6 sm:px-10"
           >
             <div className="max-w-7xl mx-auto w-full">
               <div className="max-w-2xl mb-5 sm:mb-6">
@@ -359,7 +363,7 @@ export function HorizontalShowcaseTrack({
           {/* PANEL 2: HOW YOUR DAY FEELS */}
           <div
             data-nav-surface="light"
-            className="w-screen h-full shrink-0 overflow-y-auto pt-20 pb-4 px-6 sm:px-10 bg-[var(--cream)]"
+            className="w-screen h-full shrink-0 overflow-y-auto pt-[136px] pb-4 px-6 sm:px-10 bg-[var(--cream)]"
           >
             <div className="max-w-7xl mx-auto w-full">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
@@ -406,7 +410,7 @@ export function HorizontalShowcaseTrack({
           {/* PANEL 3: PLUG & GROW COMPATIBILITY */}
           <div
             data-nav-surface="dark"
-            className="w-screen h-full shrink-0 overflow-y-auto pt-20 pb-4 px-6 sm:px-10 bg-[var(--green-900)] text-[var(--cream)]"
+            className="w-screen h-full shrink-0 overflow-y-auto pt-[136px] pb-4 px-6 sm:px-10 bg-[var(--green-900)] text-[var(--cream)]"
           >
             <div className="max-w-7xl mx-auto w-full">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
@@ -462,11 +466,11 @@ export function HorizontalShowcaseTrack({
             </div>
           </div>
 
-          {/* PANEL 4: PRICING (Compact layout so all 3 cards + header stay 100% visible during the sticky dwell gap) */}
+          {/* PANEL 4: PRICING (Maintains 136px top margin below tabbar while keeping cards visible) */}
           <div
             id="pricing"
             data-nav-surface="light"
-            className="w-screen h-full shrink-0 overflow-y-auto pt-20 pb-4 px-6 sm:px-10 bg-[var(--cream)] text-[var(--ink)]"
+            className="w-screen h-full shrink-0 overflow-y-auto pt-[136px] pb-4 px-6 sm:px-10 bg-[var(--cream)] text-[var(--ink)]"
           >
             <div className="max-w-7xl mx-auto w-full">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
@@ -622,9 +626,53 @@ export function HorizontalShowcaseTrack({
                   </button>
                 ))}
               </div>
-              <span className="tabular-nums shrink-0 hidden sm:inline">
-                {p4.scrollHint}
-              </span>
+              <div className="flex items-center gap-5 shrink-0">
+                <div
+                  className="inline-flex items-center gap-1.5"
+                  role="group"
+                  aria-label="Section navigation arrows"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (activePanelIndex > 0) {
+                        jumpToPanel(activePanelIndex - 1);
+                      } else {
+                        onStepPrevSection?.();
+                      }
+                    }}
+                    aria-label="Previous section"
+                    className={`inline-flex items-center justify-center w-8 h-7 squircle-btn transition-colors cursor-pointer ${
+                      activePanelIndex === 2
+                        ? 'liquid-glass-dark text-[var(--cream)] hover:text-[var(--accent-gold)]'
+                        : 'liquid-glass-light text-[var(--ink)] hover:text-[var(--green-700)]'
+                    }`}
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (activePanelIndex < panelCount - 1) {
+                        jumpToPanel(activePanelIndex + 1);
+                      } else {
+                        onStepNextSection?.();
+                      }
+                    }}
+                    aria-label="Next section"
+                    className={`inline-flex items-center justify-center w-8 h-7 squircle-btn transition-colors cursor-pointer ${
+                      activePanelIndex === 2
+                        ? 'liquid-glass-dark text-[var(--cream)] hover:text-[var(--accent-gold)]'
+                        : 'liquid-glass-light text-[var(--ink)] hover:text-[var(--green-700)]'
+                    }`}
+                  >
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+                <span className="tabular-nums shrink-0 hidden sm:inline">
+                  {p4.scrollHint}
+                </span>
+              </div>
             </div>
           </div>
         </div>

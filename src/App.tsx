@@ -135,7 +135,7 @@ export default function App() {
     !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches &&
     window.scrollY <= 12;
   const initialRunDoneRef = useRef(!initialRunEligible);
-  const [autoHeroStage, setAutoHeroStage] = useState<number | null>(
+  const [autoRunProgress, setAutoRunProgress] = useState<number | null>(
     initialRunEligible ? 0 : null
   );
   const [activeHorizontalPanel, setActiveHorizontalPanel] = useState(0);
@@ -153,7 +153,7 @@ export default function App() {
     if (!initialRunDoneRef.current) {
       initialRunDoneRef.current = true;
     }
-    setAutoHeroStage((prev) => (prev === null ? prev : null));
+    setAutoRunProgress((prev) => (prev === null ? prev : null));
   }, []);
 
   const headerPillRef = useRef<HTMLDivElement | null>(null);
@@ -509,31 +509,57 @@ export default function App() {
     };
   }, [activePage, collabOpen, activePublication]);
 
-  // Initial 1-run 3D explainer auto-showcase switching every 6s, then returning to manual + 3.5s inactivity behavior
+  const isAutoRunActive = activePage === 'home' && autoRunProgress !== null;
+
+  // Initial 1-run 3D explainer auto-showcase switching smoothly every 4s, then returning to manual + 3.5s inactivity behavior
   useEffect(() => {
-    if (autoHeroStage === null) return;
-    if (activePage !== 'home' || collabOpen || activePublication) {
+    if (!isAutoRunActive) return;
+    if (collabOpen || activePublication) {
       stopInitialHeroRun();
       return;
     }
 
-    const timer = window.setTimeout(() => {
-      setAutoHeroStage((prev) => {
-        if (prev === null) return null;
-        if (prev < HERO_SCROLL_STAGES.length - 1) {
-          return prev + 1;
-        }
-        initialRunDoneRef.current = true;
-        return null;
-      });
-    }, 6000);
+    const totalStages = HERO_SCROLL_STAGES.length;
+    const stagePeriodMs = 4000;
+    const glideMs = 1250;
+    const dwellMs = stagePeriodMs - glideMs;
+    const totalDurationMs = totalStages * stagePeriodMs;
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-    return () => window.clearTimeout(timer);
-  }, [autoHeroStage, activePage, collabOpen, activePublication, stopInitialHeroRun]);
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const tickAuto = (now: number) => {
+      const elapsed = now - startTime;
+      if (elapsed >= totalDurationMs) {
+        initialRunDoneRef.current = true;
+        setAutoRunProgress(null);
+        return;
+      }
+
+      const stageIdx = Math.min(totalStages - 1, Math.floor(elapsed / stagePeriodMs));
+      const inStageMs = elapsed - stageIdx * stagePeriodMs;
+      const fromNorm = stageIdx / Math.max(1, totalStages - 1);
+      const toNorm =
+        stageIdx < totalStages - 1 ? (stageIdx + 1) / Math.max(1, totalStages - 1) : 0;
+
+      const nextProgress =
+        inStageMs <= dwellMs
+          ? fromNorm
+          : fromNorm + (toNorm - fromNorm) * easeInOutCubic((inStageMs - dwellMs) / glideMs);
+
+      setAutoRunProgress(nextProgress);
+      rafId = window.requestAnimationFrame(tickAuto);
+    };
+
+    rafId = window.requestAnimationFrame(tickAuto);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isAutoRunActive, collabOpen, activePublication, stopInitialHeroRun]);
 
   // Any manual wheel/scroll action immediately stops the initial auto-run and hands control to the user
   useEffect(() => {
-    if (autoHeroStage === null) return;
+    if (autoRunProgress === null) return;
 
     const onWheelManual = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) > 1 || Math.abs(e.deltaX) > 1) {
@@ -552,21 +578,35 @@ export default function App() {
       window.removeEventListener('wheel', onWheelManual);
       window.removeEventListener('scroll', onScrollManual);
     };
-  }, [autoHeroStage, stopInitialHeroRun]);
+  }, [autoRunProgress !== null, stopInitialHeroRun]);
 
-  const isAutoRunActive = activePage === 'home' && autoHeroStage !== null;
   const effectiveHeroProgress =
-    activePage === 'home' && autoHeroStage !== null
-      ? autoHeroStage / Math.max(1, HERO_SCROLL_STAGES.length - 1)
+    activePage === 'home' && autoRunProgress !== null
+      ? autoRunProgress
       : heroStageProgress;
 
-  const heroStageIndex =
-    activePage === 'home' && autoHeroStage !== null
-      ? autoHeroStage
-      : Math.min(
-          HERO_SCROLL_STAGES.length - 1,
-          Math.round(effectiveHeroProgress * (HERO_SCROLL_STAGES.length - 1))
-        );
+  const heroStageIndex = Math.min(
+    HERO_SCROLL_STAGES.length - 1,
+    Math.round(effectiveHeroProgress * (HERO_SCROLL_STAGES.length - 1))
+  );
+
+  const stepHeroSection = useCallback(
+    (delta: -1 | 1) => {
+      stopInitialHeroRun();
+      const trackEl = heroTrackRef.current;
+      if (!trackEl) return;
+      const maxStageScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+      const nextStage = heroStageIndex + delta;
+      if (nextStage < 0) return;
+      if (nextStage >= HERO_SCROLL_STAGES.length) {
+        scrollToHomeAnchor('automation');
+        return;
+      }
+      const targetTop = (nextStage / (HERO_SCROLL_STAGES.length - 1)) * maxStageScroll;
+      smoothScrollToY(targetTop, 540);
+    },
+    [heroStageIndex, scrollToHomeAnchor, stopInitialHeroRun]
+  );
 
   // Optional keyboard step navigation through 3D stages
   useEffect(() => {
@@ -574,22 +614,16 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (collabOpen || activePublication) return;
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      stopInitialHeroRun();
       const trackEl = heroTrackRef.current;
       if (!trackEl) return;
       const maxStageScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
       if (window.scrollY > maxStageScroll + 40) return;
 
-      const nextStage =
-        e.key === 'ArrowRight'
-          ? Math.min(HERO_SCROLL_STAGES.length - 1, heroStageIndex + 1)
-          : Math.max(0, heroStageIndex - 1);
-      const targetTop = (nextStage / (HERO_SCROLL_STAGES.length - 1)) * maxStageScroll;
-      smoothScrollToY(targetTop, 540);
+      stepHeroSection(e.key === 'ArrowRight' ? 1 : -1);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activePage, collabOpen, activePublication, heroStageIndex, stopInitialHeroRun]);
+  }, [activePage, collabOpen, activePublication, stepHeroSection]);
 
   const openInquiryDrawer = (track: CollaborationTrack) => {
     stopInitialHeroRun();
@@ -786,18 +820,20 @@ export default function App() {
                             'radial-gradient(ellipse 74% 68% at 44% 50%, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.42) 62%, transparent 96%)',
                         }}
                       />
-                      <p className="text-xs font-mono uppercase tracking-[0.16em] text-[var(--accent-gold)]">
-                        {currentStageText.kicker}
-                      </p>
-                      <h1 className="mt-2 font-serif text-[clamp(1.8rem,3.2vw,2.75rem)] font-normal tracking-tight text-[var(--cream)] leading-[1.1]">
-                        {currentStageText.headline}
-                      </h1>
-                      <p className="mt-3 text-sm sm:text-base text-[var(--cream)]/90 leading-relaxed">
-                        {currentStageText.description}
-                      </p>
-                      <p className="mt-2.5 text-xs font-mono text-[var(--accent-gold)] leading-relaxed">
-                        {currentStageText.aiHelp}
-                      </p>
+                      <div key={heroStageIndex} className="hero-stage-enter">
+                        <p className="text-xs font-mono uppercase tracking-[0.16em] text-[var(--accent-gold)]">
+                          {currentStageText.kicker}
+                        </p>
+                        <h1 className="mt-2 font-serif text-[clamp(1.8rem,3.2vw,2.75rem)] font-normal tracking-tight text-[var(--cream)] leading-[1.1]">
+                          {currentStageText.headline}
+                        </h1>
+                        <p className="mt-3 text-sm sm:text-base text-[var(--cream)]/90 leading-relaxed">
+                          {currentStageText.description}
+                        </p>
+                        <p className="mt-2.5 text-xs font-mono text-[var(--accent-gold)] leading-relaxed">
+                          {currentStageText.aiHelp}
+                        </p>
+                      </div>
 
                       {/* Understated Quick Links */}
                       <div className="pointer-events-auto mt-11 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-[var(--cream)]">
@@ -827,20 +863,45 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Quiet Bottom Progress Cue aligned on unified rail */}
+                {/* Quiet Bottom Progress Cue & Section Controls aligned on unified rail */}
                 <div className="pointer-events-none absolute bottom-5 inset-x-0 z-10">
                   <div className="max-w-7xl mx-auto px-6 sm:px-10">
                     <div className="pl-14 h-9 flex items-center justify-between gap-4 text-[11px] font-mono text-[var(--cream)]/80">
                       <span>{copy.heroLinks.scrollPrompt}</span>
-                      <span className="relative inline-flex items-center overflow-hidden squircle-btn liquid-glass-dark px-3 py-1.5 text-[var(--cream)] tabular-nums">
-                        <span
-                          className="pointer-events-none absolute -inset-2 nav-water-refraction opacity-60"
-                          aria-hidden="true"
-                        />
-                        <span className="relative">
-                          0{heroStageIndex + 1} / 0{HERO_SCROLL_STAGES.length}
+                      <div className="pointer-events-auto flex items-center gap-3">
+                        <div
+                          className="inline-flex items-center gap-1.5"
+                          role="group"
+                          aria-label="Hero section navigation arrows"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => stepHeroSection(-1)}
+                            disabled={heroStageIndex === 0}
+                            aria-label="Previous section"
+                            className="inline-flex items-center justify-center w-8 h-7 squircle-btn liquid-glass-dark text-[var(--cream)] hover:text-[var(--accent-gold)] disabled:opacity-35 disabled:cursor-default cursor-pointer transition-colors"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => stepHeroSection(1)}
+                            aria-label="Next section"
+                            className="inline-flex items-center justify-center w-8 h-7 squircle-btn liquid-glass-dark text-[var(--cream)] hover:text-[var(--accent-gold)] cursor-pointer transition-colors"
+                          >
+                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <span className="relative inline-flex items-center overflow-hidden squircle-btn liquid-glass-dark px-3 py-1.5 text-[var(--cream)] tabular-nums">
+                          <span
+                            className="pointer-events-none absolute -inset-2 nav-water-refraction opacity-60"
+                            aria-hidden="true"
+                          />
+                          <span className="relative">
+                            0{heroStageIndex + 1} / 0{HERO_SCROLL_STAGES.length}
+                          </span>
                         </span>
-                      </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -849,8 +910,8 @@ export default function App() {
                   aria-hidden="true"
                 >
                   <div
-                    className={`h-full bg-[var(--accent-gold)] transition-[width] ease-out ${
-                      isAutoRunActive ? 'duration-500' : 'duration-75'
+                    className={`h-full bg-[var(--accent-gold)] ${
+                      isAutoRunActive ? 'transition-none' : 'transition-[width] duration-75 ease-out'
                     }`}
                     style={{
                       width: `${scrollProgressPct}%`,
@@ -866,6 +927,20 @@ export default function App() {
               trackRef={horizontalTrackRef}
               onNavigatePage={(page) => navigateTo(page)}
               onActivePanelChange={setActiveHorizontalPanel}
+              onStepPrevSection={() => {
+                const trackEl = heroTrackRef.current;
+                const heroEndY = trackEl
+                  ? Math.max(0, trackEl.offsetHeight - window.innerHeight)
+                  : 0;
+                smoothScrollToY(heroEndY, 580);
+              }}
+              onStepNextSection={() => {
+                const docMaxY = Math.max(
+                  0,
+                  document.documentElement.scrollHeight - window.innerHeight
+                );
+                smoothScrollToY(docMaxY, 580);
+              }}
               onRequestDeployment={() =>
                 openInquiryDrawer('Farm AI Deployment & Onboarding')
               }
@@ -898,7 +973,7 @@ export default function App() {
               data-nav-surface="dark"
               className="bg-[var(--green-900)] text-[var(--cream)] border-b border-[var(--accent-gold)]/25"
             >
-              <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-24 pb-14 sm:pt-28 sm:pb-16">
+              <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-[136px] pb-14 sm:pb-16">
                 <button
                   type="button"
                   onClick={() => navigateTo('home', 'top')}
@@ -973,7 +1048,7 @@ export default function App() {
               data-nav-surface="dark"
               className="bg-[var(--green-900)] text-[var(--cream)] border-b border-[var(--accent-gold)]/25"
             >
-              <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-24 pb-8">
+              <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-[136px] pb-8">
                 <button
                   type="button"
                   onClick={() => navigateTo('home', 'top')}
@@ -1008,7 +1083,7 @@ export default function App() {
               data-nav-surface="dark"
               className="bg-[var(--green-900)] text-[var(--cream)] border-b border-[var(--accent-gold)]/25"
             >
-              <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-24 pb-8">
+              <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-[136px] pb-8">
                 <button
                   type="button"
                   onClick={() => navigateTo('home', 'top')}
