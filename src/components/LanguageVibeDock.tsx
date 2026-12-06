@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, Languages } from 'lucide-react';
 import {
   LANG_OPTIONS,
@@ -128,6 +128,11 @@ export function LanguageVibeDock({
     });
   }, [open]);
 
+  useLayoutEffect(() => {
+    if (!open) return;
+    samplePopupItems();
+  }, [open, samplePopupItems]);
+
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e: PointerEvent) => {
@@ -149,7 +154,7 @@ export function LanguageVibeDock({
       }
     };
 
-    schedule();
+    samplePopupItems();
     const settleId = window.setTimeout(samplePopupItems, 60);
 
     window.addEventListener('pointerdown', onPointerDown);
@@ -169,8 +174,8 @@ export function LanguageVibeDock({
   }, [open, samplePopupItems]);
 
   const triggerGlassClass = isLightSurface
-    ? 'liquid-glass-dock-light text-[#13231a]'
-    : 'liquid-glass-dock-dark text-[#f7f5ef]';
+    ? 'liquid-glass-dock-light text-[var(--ink)]'
+    : 'liquid-glass-dock-dark text-[var(--cream)]';
 
   // Use neutral adaptive liquid glass whenever popup spans across light and dark sections
   const anyDark =
@@ -197,7 +202,7 @@ export function LanguageVibeDock({
         <div ref={rootRef} data-vibe-dock className="pointer-events-auto relative inline-block">
           {open && (
             <div
-              className={`absolute bottom-15 left-0 w-76 squircle-popup overflow-hidden p-4 transition-all ${popupGlassClass}`}
+              className={`absolute bottom-12 left-0 w-76 squircle-popup overflow-hidden p-4 ${popupGlassClass}`}
               role="dialog"
               aria-label="Tone and language selector"
             >
@@ -205,8 +210,8 @@ export function LanguageVibeDock({
               <div>
                 <p
                   ref={voiceHeaderRef}
-                  className={`text-[10px] font-mono uppercase tracking-[0.16em] px-1 mb-2 transition-colors ${
-                    voiceHeaderDark ? 'text-[#a5bcae]' : 'text-[#35473c]'
+                  className={`text-[10px] font-mono uppercase tracking-[0.16em] px-1 mb-2 ${
+                    voiceHeaderDark ? 'text-[var(--cream)]/85' : 'text-[var(--green-700)]'
                   }`}
                 >
                   Voice &amp; Slang
@@ -229,11 +234,11 @@ export function LanguageVibeDock({
                         className={`text-left squircle-popup-inner px-3 py-2.5 text-xs transition-colors cursor-pointer ${
                           active
                             ? itemDark
-                              ? 'bg-[#f7f5ef] text-[#0d2017]'
-                              : 'bg-[#13231a] text-[#f7f5ef]'
+                              ? 'bg-[var(--cream)] text-[var(--ink)] border border-[var(--accent-gold)]'
+                              : 'bg-[var(--green-900)] text-[var(--cream)] border border-[var(--accent-gold)]'
                             : itemDark
-                            ? 'hover:bg-white/14 text-[#f7f5ef]'
-                            : 'hover:bg-[#13231a]/10 text-[#13231a]'
+                            ? 'hover:bg-[var(--green-600)]/45 text-[var(--cream)]'
+                            : 'hover:bg-[var(--ink)]/10 text-[var(--ink)]'
                         }`}
                       >
                         <p className="font-semibold leading-tight">{opt.label}</p>
@@ -241,11 +246,11 @@ export function LanguageVibeDock({
                           className={`text-[10px] mt-0.5 ${
                             active
                               ? itemDark
-                                ? 'text-[#466151]'
-                                : 'text-[#cddbd2]'
+                                ? 'text-[var(--green-700)]'
+                                : 'text-[var(--cream)]/85'
                               : itemDark
-                              ? 'text-[#b7cbc0]'
-                              : 'text-[#4a5d52]'
+                              ? 'text-[var(--cream)]/85'
+                              : 'text-[var(--green-700)]'
                           }`}
                         >
                           {opt.hint}
@@ -258,14 +263,14 @@ export function LanguageVibeDock({
 
               {/* Section 2: Actual Language Switcher (including Hindi) */}
               <div
-                className={`mt-3.5 pt-3.5 border-t transition-colors ${
-                  langHeaderDark ? 'border-white/18' : 'border-[#13231a]/14'
+                className={`mt-3.5 pt-3.5 border-t ${
+                  langHeaderDark ? 'border-[var(--accent-gold)]/25' : 'border-[var(--ink)]/14'
                 }`}
               >
                 <p
                   ref={langHeaderRef}
-                  className={`text-[10px] font-mono uppercase tracking-[0.16em] px-1 mb-2 transition-colors ${
-                    langHeaderDark ? 'text-[#a5bcae]' : 'text-[#35473c]'
+                  className={`text-[10px] font-mono uppercase tracking-[0.16em] px-1 mb-2 ${
+                    langHeaderDark ? 'text-[var(--cream)]/85' : 'text-[var(--green-700)]'
                   }`}
                 >
                   Language
@@ -285,15 +290,22 @@ export function LanguageVibeDock({
                         className={`flex items-center justify-between squircle-popup-btn px-2.5 py-2 text-xs transition-colors cursor-pointer ${
                           active
                             ? itemDark
-                              ? 'bg-white/22 font-semibold text-[#f7f5ef]'
-                              : 'bg-[#13231a]/14 font-semibold text-[#13231a]'
+                              ? 'bg-[var(--green-600)]/65 font-semibold text-[var(--cream)] border border-[var(--accent-gold)]/50'
+                              : 'bg-[var(--ink)]/12 font-semibold text-[var(--ink)] border border-[var(--accent-gold)]/45'
                             : itemDark
-                            ? 'hover:bg-white/12 text-[#e3ece7]'
-                            : 'hover:bg-[#13231a]/8 text-[#13231a]'
+                            ? 'hover:bg-[var(--green-600)]/35 text-[var(--cream)]'
+                            : 'hover:bg-[var(--ink)]/8 text-[var(--ink)]'
                         }`}
                       >
                         <span className="truncate">{opt.native}</span>
-                        {active && <Check className="w-3.5 h-3.5 shrink-0 ml-1" aria-hidden="true" />}
+                        {active && (
+                          <Check
+                            className={`w-3.5 h-3.5 shrink-0 ml-1 ${
+                              itemDark ? 'text-[var(--accent-gold)]' : 'text-[var(--green-700)]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        )}
                       </button>
                     );
                   })}
@@ -302,15 +314,16 @@ export function LanguageVibeDock({
             </div>
           )}
 
-          {/* Concentric Squircle Corner Trigger */}
+          {/* Compact Circular Liquid Glass Corner Trigger with instant surface adaptability */}
           <button
             type="button"
+            data-dock-trigger="true"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-label="Change voice style or language"
-            className={`relative w-12 h-12 squircle-inner overflow-hidden flex items-center justify-center transition-transform active:scale-95 cursor-pointer ${triggerGlassClass}`}
+            className={`relative w-9 h-9 rounded-full overflow-hidden flex items-center justify-center transition-transform duration-150 active:scale-95 cursor-pointer ${triggerGlassClass}`}
           >
-            <Languages className="w-5 h-5" aria-hidden="true" />
+            <Languages className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>

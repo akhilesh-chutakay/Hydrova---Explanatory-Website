@@ -64,16 +64,27 @@ export function disposeObject3D(root: THREE.Object3D): void {
   });
 }
 
+export function getThemeColor(varName: string): string {
+  if (typeof window === 'undefined') return '';
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(varName)
+    .trim();
+}
+
 export function createRadialShadowTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
   if (ctx) {
+    const inkColor = new THREE.Color(getThemeColor('--ink'));
+    const r = Math.round(inkColor.r * 255);
+    const g = Math.round(inkColor.g * 255);
+    const b = Math.round(inkColor.b * 255);
     const grad = ctx.createRadialGradient(128, 128, 10, 128, 128, 128);
-    grad.addColorStop(0, 'rgba(3, 10, 7, 0.72)');
-    grad.addColorStop(0.55, 'rgba(5, 14, 10, 0.32)');
-    grad.addColorStop(1, 'rgba(5, 14, 10, 0.0)');
+    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.38)`);
+    grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.14)`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0.0)`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
   }

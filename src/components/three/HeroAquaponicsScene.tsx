@@ -6,6 +6,7 @@ import {
   createRadialShadowTexture,
   detectSoftwareWebGL,
   disposeObject3D,
+  getThemeColor,
   scheduleAfterDraw,
 } from './threeUtils';
 
@@ -144,6 +145,10 @@ export function HeroAquaponicsScene({
 
   const stageIndexRef = useRef(stageIndex);
   stageIndexRef.current = stageIndex;
+  const lastActivityRef = useRef<number>(
+    typeof performance !== 'undefined' ? performance.now() : 0
+  );
+  const prevScrollProgressRef = useRef<number | undefined>(scrollProgress);
 
   const cameraTransitionRef = useRef<{
     active: boolean;
@@ -156,6 +161,15 @@ export function HeroAquaponicsScene({
   });
 
   useEffect(() => {
+    const scrollChanged =
+      typeof scrollProgress === 'number' &&
+      (prevScrollProgressRef.current === undefined ||
+        Math.abs(scrollProgress - prevScrollProgressRef.current) > 0.0004);
+    prevScrollProgressRef.current = scrollProgress;
+    if (scrollChanged) {
+      lastActivityRef.current = performance.now();
+    }
+
     if (typeof scrollProgress === 'number') {
       const clamped = Math.max(0, Math.min(1, scrollProgress));
       const scaled = clamped * (HERO_SCROLL_STAGES.length - 1);
@@ -183,6 +197,7 @@ export function HeroAquaponicsScene({
       return;
     }
 
+    lastActivityRef.current = performance.now();
     const stage = HERO_SCROLL_STAGES[stageIndex] ?? HERO_SCROLL_STAGES[0];
     cameraTransitionRef.current = {
       active: true,
@@ -201,11 +216,18 @@ export function HeroAquaponicsScene({
     const width = mount.clientWidth || 1280;
     const height = mount.clientHeight || 720;
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0d2017');
-    scene.fog = new THREE.FogExp2('#0d2017', 0.035);
+    const cGreen900 = getThemeColor('--green-900');
+    const cGreen700 = getThemeColor('--green-700');
+    const cGreen600 = getThemeColor('--green-600');
+    const cGold = getThemeColor('--accent-gold');
+    const cCream = getThemeColor('--cream');
+    const cInk = getThemeColor('--ink');
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(cGreen900);
+    scene.fog = new THREE.FogExp2(cGreen900, 0.034);
+
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
     camera.position.set(...HERO_SCROLL_STAGES[0].cameraPosition);
 
     const renderer = new THREE.WebGLRenderer({
@@ -214,7 +236,7 @@ export function HeroAquaponicsScene({
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 1.14;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = !isSoftwareGl;
@@ -226,11 +248,11 @@ export function HeroAquaponicsScene({
     scene.environment = envTexture;
     pmremGenerator.dispose();
 
-    // Warm/cool 3-point lighting rig
-    const hemiLight = new THREE.HemisphereLight('#b5ded1', '#08150f', 0.88);
+    // Quiet-luxury 3-point lighting rig
+    const hemiLight = new THREE.HemisphereLight(cCream, cInk, 0.88);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight('#fff2da', 1.85);
+    const keyLight = new THREE.DirectionalLight(cCream, 1.85);
     keyLight.position.set(7, 11, 8);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -244,11 +266,11 @@ export function HeroAquaponicsScene({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#6ebfa1', 0.95);
+    const rimLight = new THREE.DirectionalLight(cGreen700, 0.95);
     rimLight.position.set(-8, 6, -7);
     scene.add(rimLight);
 
-    // Controls: ambient gentle orbit, disable wheel zoom & allow vertical page touch scrolling
+    // Controls: damped user orbit; idle rotation/scale showcase engages smoothly after 3.5s inactivity
     const controls = new OrbitControls(camera, renderer.domElement);
     renderer.domElement.style.touchAction = 'pan-y';
     controls.target.set(...HERO_SCROLL_STAGES[0].cameraTarget);
@@ -260,22 +282,33 @@ export function HeroAquaponicsScene({
     controls.maxDistance = 17.5;
     controls.minPolarAngle = 0.25;
     controls.maxPolarAngle = Math.PI / 2 - 0.06;
-    controls.autoRotate = !prefersReducedMotion && !isSoftwareGl;
-    controls.autoRotateSpeed = 0.32;
+    controls.autoRotate = false;
+
+    const markUserActivity = () => {
+      lastActivityRef.current = performance.now();
+    };
 
     const onControlStart = () => {
       cameraTransitionRef.current.active = false;
+      markUserActivity();
     };
     controls.addEventListener('start', onControlStart);
+    window.addEventListener('scroll', markUserActivity, { passive: true });
+    window.addEventListener('wheel', markUserActivity, { passive: true });
+    window.addEventListener('pointerdown', markUserActivity, { passive: true });
+
+    // Ecosystem root for gradual idle scale + yaw motion
+    const ecosystemRoot = new THREE.Group();
+    scene.add(ecosystemRoot);
 
     // Ground plane & soft contact shadow
     const floorGroup = new THREE.Group();
-    scene.add(floorGroup);
+    ecosystemRoot.add(floorGroup);
 
     const floorMesh = new THREE.Mesh(
       new THREE.CircleGeometry(18, 64),
       new THREE.MeshStandardMaterial({
-        color: '#0b1b13',
+        color: cInk,
         roughness: 0.92,
         metalness: 0.04,
       })
@@ -288,9 +321,9 @@ export function HeroAquaponicsScene({
     const gridRing = new THREE.Mesh(
       new THREE.RingGeometry(6.6, 6.64, 96),
       new THREE.MeshBasicMaterial({
-        color: '#466151',
+        color: cGold,
         transparent: true,
-        opacity: 0.28,
+        opacity: 0.26,
         side: THREE.DoubleSide,
       })
     );
@@ -304,7 +337,7 @@ export function HeroAquaponicsScene({
         map: shadowTex,
         transparent: true,
         depthWrite: false,
-        opacity: 0.6,
+        opacity: 0.55,
       })
     );
     contactPlane.rotation.x = -Math.PI / 2;
@@ -321,20 +354,20 @@ export function HeroAquaponicsScene({
       sensors: new THREE.Group(),
       ai: new THREE.Group(),
     };
-    Object.values(layerGroups).forEach((g) => scene.add(g));
+    Object.values(layerGroups).forEach((g) => ecosystemRoot.add(g));
 
     const brushedSteelMat = new THREE.MeshStandardMaterial({
-      color: '#9db1a6',
+      color: cCream,
       metalness: 0.85,
       roughness: 0.24,
     });
     const darkSlateMat = new THREE.MeshStandardMaterial({
-      color: '#192f23',
+      color: cInk,
       metalness: 0.15,
       roughness: 0.72,
     });
     const glassTankMat = new THREE.MeshPhysicalMaterial({
-      color: '#a8d5ce',
+      color: cCream,
       metalness: 0.0,
       roughness: 0.08,
       transmission: isSoftwareGl ? 0 : 0.76,
@@ -345,7 +378,7 @@ export function HeroAquaponicsScene({
       depthWrite: false,
     });
     const waterVolumeMat = new THREE.MeshPhysicalMaterial({
-      color: '#2a6f74',
+      color: cGreen600,
       metalness: 0.0,
       roughness: 0.12,
       transparent: true,
@@ -451,7 +484,7 @@ export function HeroAquaponicsScene({
     const beadCount = 56;
     const beadGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.05, 10);
     const beadMat = new THREE.MeshStandardMaterial({
-      color: '#cfd9c6',
+      color: cCream,
       roughness: 0.55,
       metalness: 0.05,
     });
@@ -542,7 +575,7 @@ export function HeroAquaponicsScene({
     ]);
 
     const pipeMat = new THREE.MeshStandardMaterial({
-      color: '#4e797e',
+      color: cGreen700,
       roughness: 0.35,
       metalness: 0.45,
       transparent: true,
@@ -568,12 +601,12 @@ export function HeroAquaponicsScene({
     ];
 
     const fishBodyMat = new THREE.MeshStandardMaterial({
-      color: '#d89b5f',
+      color: cGold,
       roughness: 0.34,
       metalness: 0.18,
     });
     const fishFinMat = new THREE.MeshStandardMaterial({
-      color: '#e8c49a',
+      color: cCream,
       roughness: 0.52,
       metalness: 0.05,
     });
@@ -624,7 +657,7 @@ export function HeroAquaponicsScene({
     const raftMesh = new THREE.Mesh(
       new THREE.BoxGeometry(3.16, 0.07, 1.98),
       new THREE.MeshStandardMaterial({
-        color: '#dde2d7',
+        color: cCream,
         roughness: 0.78,
         metalness: 0.02,
       })
@@ -645,7 +678,7 @@ export function HeroAquaponicsScene({
     leafGeo.scale(1.15, 0.24, 0.78);
     leafGeo.translate(0.11, 0, 0);
     const leafMat = new THREE.MeshStandardMaterial({
-      color: '#6ca765',
+      color: cGreen700,
       roughness: 0.56,
       metalness: 0.04,
     });
@@ -653,8 +686,10 @@ export function HeroAquaponicsScene({
     const leafInstanced = new THREE.InstancedMesh(leafGeo, leafMat, totalLeaves);
     leafInstanced.castShadow = true;
 
+    const colDeepLeaf = new THREE.Color(cGreen600);
+    const colEmeraldLeaf = new THREE.Color(cGreen700);
     const cupMat = new THREE.MeshStandardMaterial({
-      color: '#22362b',
+      color: cInk,
       roughness: 0.7,
     });
     const cupGeo = new THREE.CylinderGeometry(0.06, 0.045, 0.08, 12);
@@ -675,7 +710,8 @@ export function HeroAquaponicsScene({
         _scale.setScalar(s);
         _mat4.compose(_vec3, _quat, _scale);
         leafInstanced.setMatrixAt(leafIdx, _mat4);
-        _color.setHSL(0.31 + ((pIndex + l) % 4) * 0.012, 0.36, tier === 0 ? 0.44 : 0.52);
+        const shadeBlend = tier === 0 ? 0.35 + ((pIndex + l) % 3) * 0.15 : 0.75 + ((pIndex + l) % 2) * 0.25;
+        _color.lerpColors(colDeepLeaf, colEmeraldLeaf, shadeBlend);
         leafInstanced.setColorAt(leafIdx, _color);
         leafIdx++;
       }
@@ -686,7 +722,7 @@ export function HeroAquaponicsScene({
     layerGroups.plants.add(leafInstanced);
 
     const rootMat = new THREE.MeshStandardMaterial({
-      color: '#d4cab0',
+      color: cCream,
       roughness: 0.75,
       metalness: 0.0,
     });
@@ -717,20 +753,20 @@ export function HeroAquaponicsScene({
     const tracerCount = 48;
     const tracerGeo = new THREE.SphereGeometry(0.045, 10, 10);
     const tracerMat = new THREE.MeshStandardMaterial({
-      color: '#ffffff',
-      emissive: '#6fc39a',
-      emissiveIntensity: 0.9,
-      roughness: 0.2,
+      color: cCream,
+      emissive: cGold,
+      emissiveIntensity: 0.65,
+      roughness: 0.25,
     });
     const nutrientTracers = new THREE.InstancedMesh(tracerGeo, tracerMat, tracerCount);
     nutrientTracers.frustumCulled = false;
 
     for (let i = 0; i < tracerCount; i++) {
       const stage = i % 4;
-      if (stage === 0) _color.set('#e09f5a');
-      else if (stage === 1) _color.set('#d8c46a');
-      else if (stage === 2) _color.set('#7fd49a');
-      else _color.set('#73c6d9');
+      if (stage === 0) _color.set(cGold);
+      else if (stage === 1) _color.set(cCream);
+      else if (stage === 2) _color.set(cGreen700);
+      else _color.set(cGreen600);
       nutrientTracers.setColorAt(i, _color);
     }
     if (nutrientTracers.instanceColor) nutrientTracers.instanceColor.needsUpdate = true;
@@ -745,15 +781,15 @@ export function HeroAquaponicsScene({
     ];
 
     const sensorBodyMat = new THREE.MeshStandardMaterial({
-      color: '#cbd7d1',
+      color: cCream,
       metalness: 0.82,
       roughness: 0.22,
     });
     const sensorHaloMat = new THREE.MeshStandardMaterial({
-      color: '#7ed3be',
-      emissive: '#4fa893',
-      emissiveIntensity: 0.95,
-      roughness: 0.25,
+      color: cGold,
+      emissive: cGold,
+      emissiveIntensity: 0.72,
+      roughness: 0.28,
     });
 
     sensorPositions.forEach(([sx, sy, sz], idx) => {
@@ -789,7 +825,7 @@ export function HeroAquaponicsScene({
     const aiRingOuter = new THREE.Mesh(
       new THREE.TorusGeometry(0.46, 0.016, 12, 48),
       new THREE.MeshBasicMaterial({
-        color: '#b4dfd0',
+        color: cGold,
         transparent: true,
         opacity: 0.7,
       })
@@ -801,9 +837,9 @@ export function HeroAquaponicsScene({
     const aiCore = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.14, 1),
       new THREE.MeshStandardMaterial({
-        color: '#c4e7da',
-        emissive: '#6fc3a6',
-        emissiveIntensity: 0.7,
+        color: cCream,
+        emissive: cGold,
+        emissiveIntensity: 0.55,
         roughness: 0.2,
         metalness: 0.4,
         wireframe: true,
@@ -813,9 +849,9 @@ export function HeroAquaponicsScene({
     layerGroups.ai.add(aiCore);
 
     const aiFilamentMat = new THREE.MeshBasicMaterial({
-      color: '#9fd6c2',
+      color: cCream,
       transparent: true,
-      opacity: 0.38,
+      opacity: 0.34,
     });
     const aiCurves = sensorPositions.map(([sx, sy, sz]) => {
       const start = new THREE.Vector3(sx, sy + 0.16, sz);
@@ -890,6 +926,7 @@ export function HeroAquaponicsScene({
     let lastRaycastAt = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
+      markUserActivity();
       const now = performance.now();
       if (now - lastRaycastAt < 45) return;
       lastRaycastAt = now;
@@ -936,8 +973,8 @@ export function HeroAquaponicsScene({
       const h = mount.clientHeight || 720;
       const aspect = w / h;
       camera.aspect = aspect;
-      // Gently widen FOV on narrower aspect ratios so the entire 3D ecosystem stays framed
-      camera.fov = aspect < 1.55 ? Math.min(54, 40 + (1.55 - aspect) * 18) : 40;
+      // Higher visual field view under top bar while keeping the 3D ecosystem framed
+      camera.fov = aspect < 1.55 ? Math.min(56, 44 + (1.55 - aspect) * 18) : 44;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
@@ -949,6 +986,11 @@ export function HeroAquaponicsScene({
     let frameId = 0;
     const timers: number[] = [];
     let disposed = false;
+    let idleBlend = 0;
+    let idleYaw = 0;
+    let idlePhase = 0;
+    let currentScale = 1;
+    const projVec = new THREE.Vector3();
 
     const registerTimer = (id: number) => timers.push(id);
 
@@ -956,6 +998,23 @@ export function HeroAquaponicsScene({
       if (disposed) return;
       const delta = Math.min(clock.getDelta(), 0.08);
       const elapsed = clock.getElapsedTime();
+      const nowMs = performance.now();
+
+      // Gradual scale & rotate idle motion starts smoothly after 3.5 seconds of inactivity
+      const isIdle = !prefersReducedMotion && nowMs - lastActivityRef.current >= 3500;
+      idleBlend = THREE.MathUtils.damp(idleBlend, isIdle ? 1 : 0, isIdle ? 1.35 : 3.2, delta);
+
+      if (idleBlend > 0.001) {
+        idleYaw += delta * 0.14 * idleBlend;
+        idlePhase += delta * idleBlend;
+        ecosystemRoot.rotation.y = idleYaw;
+        const targetScale = 1 + Math.sin(idlePhase * 0.48) * 0.036 * idleBlend;
+        currentScale = THREE.MathUtils.damp(currentScale, targetScale, 2.2, delta);
+        ecosystemRoot.scale.setScalar(currentScale);
+      } else {
+        currentScale = THREE.MathUtils.damp(currentScale, 1, 3.0, delta);
+        ecosystemRoot.scale.setScalar(currentScale);
+      }
 
       const activeStage = HERO_SCROLL_STAGES[stageIndexRef.current] ?? HERO_SCROLL_STAGES[0];
       const emphasized = new Set(activeStage.emphasizedLayers);
@@ -1066,6 +1125,20 @@ export function HeroAquaponicsScene({
       controls.update();
       renderer.render(scene, camera);
 
+      // Project live 3D element positions horizontally for subtle lower-half navbar color refraction
+      if (typeof document !== 'undefined') {
+        ecosystemRoot.updateMatrixWorld();
+        const projectPct = (localVec: THREE.Vector3) => {
+          projVec.copy(localVec).applyMatrix4(ecosystemRoot.matrixWorld).project(camera);
+          return Math.max(4, Math.min(96, ((projVec.x + 1) * 0.5) * 100));
+        };
+        const rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--refract-gold-x', `${projectPct(tankPos).toFixed(1)}%`);
+        rootStyle.setProperty('--refract-cream-x', `${projectPct(bioPos).toFixed(1)}%`);
+        rootStyle.setProperty('--refract-emerald-x', `${projectPct(bedCenter).toFixed(1)}%`);
+        rootStyle.setProperty('--refract-ai-x', `${projectPct(aiHubPos).toFixed(1)}%`);
+      }
+
       if (isSoftwareGl) {
         scheduleAfterDraw(renderer, tick, registerTimer);
       } else {
@@ -1086,6 +1159,9 @@ export function HeroAquaponicsScene({
       timers.forEach((id) => clearTimeout(id));
       resizeObserver.disconnect();
       controls.removeEventListener('start', onControlStart);
+      window.removeEventListener('scroll', markUserActivity);
+      window.removeEventListener('wheel', markUserActivity);
+      window.removeEventListener('pointerdown', markUserActivity);
       controls.dispose();
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
       renderer.domElement.removeEventListener('pointerleave', handlePointerLeave);
@@ -1109,13 +1185,13 @@ export function HeroAquaponicsScene({
 
       {hoverInfo && (
         <div
-          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full squircle-inner border border-[#a5bcae]/30 bg-[#08150f]/95 px-3.5 py-2 text-left shadow-lg"
+          className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full squircle-inner border border-[var(--accent-gold)]/40 bg-[var(--green-900)]/95 px-3.5 py-2 text-left shadow-sm"
           style={{ left: hoverInfo.x, top: hoverInfo.y }}
         >
-          <p className="text-xs font-semibold text-[#f7f5ef] whitespace-nowrap">
+          <p className="text-xs font-semibold text-[var(--cream)] whitespace-nowrap">
             {hoverInfo.title}
           </p>
-          <p className="text-[11px] font-mono text-[#a5bcae] whitespace-nowrap mt-0.5">
+          <p className="text-[11px] font-mono text-[var(--accent-gold)] whitespace-nowrap mt-0.5">
             {hoverInfo.subtitle}
           </p>
         </div>

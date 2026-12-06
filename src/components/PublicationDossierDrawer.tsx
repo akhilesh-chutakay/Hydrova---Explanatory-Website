@@ -64,7 +64,7 @@ export function PublicationDossierDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#08150f]/55"
+      className="fixed inset-0 z-50 flex justify-end bg-[var(--ink)]/55"
       role="dialog"
       aria-modal="true"
       aria-labelledby="dossier-title"
@@ -72,17 +72,17 @@ export function PublicationDossierDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-2xl h-full bg-[#fcfbf7] text-[#13231a] border-l border-[#13231a]/15 overflow-y-auto shadow-2xl flex flex-col sm:rounded-l-[20px]">
+      <div className="relative w-full max-w-2xl h-full bg-[var(--cream)] text-[var(--ink)] border-l border-[var(--accent-gold)]/45 overflow-y-auto shadow-sm flex flex-col sm:rounded-l-[20px]">
         {/* Top Bar */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#13231a]/10 bg-[#fcfbf7] px-6 sm:px-8 py-4">
-          <div className="text-xs font-mono text-[#466151] truncate">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[var(--ink)]/12 bg-[var(--cream)] px-6 sm:px-8 py-4">
+          <div className="text-xs font-mono text-[var(--green-700)] truncate">
             Scientific Publication Dossier · {publication.year}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close publication dossier"
-            className="squircle-btn p-2 text-[#4a5d52] hover:bg-[#efeae0] hover:text-[#13231a] transition-colors cursor-pointer"
+            className="squircle-btn p-2 text-[var(--green-700)] hover:bg-[var(--green-700)]/10 hover:text-[var(--ink)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -91,7 +91,7 @@ export function PublicationDossierDrawer({
         {/* Body */}
         <div className="p-6 sm:p-8 space-y-7 flex-1">
           <div>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[#466151]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[var(--green-700)]">
               <span>{publication.category}</span>
               <span aria-hidden="true">·</span>
               <span>{publication.publicationType}</span>
@@ -100,7 +100,7 @@ export function PublicationDossierDrawer({
               {publication.openAccess && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[#234e37] font-medium">
+                  <span className="text-[var(--green-600)] font-medium">
                     {publication.openAccessNote ?? 'Open Access'}
                   </span>
                 </>
@@ -109,38 +109,38 @@ export function PublicationDossierDrawer({
 
             <h2
               id="dossier-title"
-              className="mt-3 font-serif text-2xl sm:text-3xl text-[#13231a] leading-snug"
+              className="mt-3 font-serif text-2xl sm:text-3xl text-[var(--ink)] leading-snug"
             >
               {publication.title}
             </h2>
 
-            <p className="mt-3 text-sm text-[#35473c]">
+            <p className="mt-3 text-sm text-[var(--green-900)]">
               {publication.authors.join(', ')}
             </p>
-            <p className="mt-1 text-xs font-mono text-[#596c60]">
+            <p className="mt-1 text-xs font-mono text-[var(--green-700)]">
               {publication.journalOrInstitution}
               {publication.volumePages ? ` · ${publication.volumePages}` : ''}
               {publication.doi ? ` · DOI: ${publication.doi}` : ''}
             </p>
           </div>
 
-          <div className="border-t border-[#13231a]/10 pt-6">
-            <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
+          <div className="border-t border-[var(--ink)]/12 pt-6">
+            <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)]">
               Abstract &amp; Scope
             </h3>
-            <p className="mt-2.5 text-sm sm:text-[15px] text-[#35473c] leading-relaxed">
+            <p className="mt-2.5 text-sm sm:text-[15px] text-[var(--green-900)] leading-relaxed">
               {publication.abstract}
             </p>
           </div>
 
-          <div className="border-t border-[#13231a]/10 pt-6">
-            <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
+          <div className="border-t border-[var(--ink)]/12 pt-6">
+            <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)]">
               Verified Key Findings
             </h3>
-            <ul className="mt-3 space-y-2.5 text-sm text-[#13231a] leading-relaxed">
+            <ul className="mt-3 space-y-2.5 text-sm text-[var(--ink)] leading-relaxed">
               {publication.keyFindings.map((finding, idx) => (
                 <li key={finding} className="flex items-start gap-3">
-                  <span className="font-mono text-xs text-[#234e37] tabular-nums mt-0.5">
+                  <span className="font-mono text-xs text-[var(--green-700)] tabular-nums mt-0.5">
                     0{idx + 1}
                   </span>
                   <span>{finding}</span>
@@ -150,19 +150,19 @@ export function PublicationDossierDrawer({
           </div>
 
           {/* Citation Export */}
-          <div className="border-t border-[#13231a]/10 pt-6">
+          <div className="border-t border-[var(--ink)]/12 pt-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
+              <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)]">
                 Citation Export
               </h3>
-              <div className="flex items-center gap-1 squircle-inner bg-[#efeae0] p-1">
+              <div className="flex items-center gap-1 squircle-inner bg-[var(--cream)] border border-[var(--ink)]/14 p-1">
                 <button
                   type="button"
                   onClick={() => setCitationFormat('bibtex')}
                   className={`squircle-btn px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                     citationFormat === 'bibtex'
-                      ? 'bg-[#fcfbf7] text-[#13231a]'
-                      : 'text-[#4a5d52]'
+                      ? 'bg-[var(--green-700)] text-[var(--cream)]'
+                      : 'text-[var(--green-700)]'
                   }`}
                 >
                   BibTeX
@@ -172,8 +172,8 @@ export function PublicationDossierDrawer({
                   onClick={() => setCitationFormat('apa')}
                   className={`squircle-btn px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                     citationFormat === 'apa'
-                      ? 'bg-[#fcfbf7] text-[#13231a]'
-                      : 'text-[#4a5d52]'
+                      ? 'bg-[var(--green-700)] text-[var(--cream)]'
+                      : 'text-[var(--green-700)]'
                   }`}
                 >
                   APA
@@ -181,7 +181,7 @@ export function PublicationDossierDrawer({
               </div>
             </div>
 
-            <pre className="squircle-inner border border-[#13231a]/12 bg-[#f7f5ef] p-4 text-xs font-mono text-[#13231a] overflow-x-auto whitespace-pre-wrap leading-relaxed">
+            <pre className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-4 text-xs font-mono text-[var(--ink)] overflow-x-auto whitespace-pre-wrap leading-relaxed">
               {citationText}
             </pre>
 
@@ -189,16 +189,16 @@ export function PublicationDossierDrawer({
               <button
                 type="button"
                 onClick={handleCopyCitation}
-                className="inline-flex items-center gap-1.5 squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 squircle-btn border border-[var(--ink)]/18 bg-[var(--cream)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--green-700)]/10 transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#234e37]" aria-hidden="true" />
+                    <Check className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
                     <span>Copied to clipboard</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Copy className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
                     <span>Copy {citationFormat.toUpperCase()}</span>
                   </>
                 )}
@@ -207,9 +207,9 @@ export function PublicationDossierDrawer({
               <button
                 type="button"
                 onClick={handleDownloadBib}
-                className="inline-flex items-center gap-1.5 squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3.5 py-2 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 squircle-btn border border-[var(--ink)]/18 bg-[var(--cream)] px-3.5 py-2 text-xs font-medium text-[var(--ink)] hover:bg-[var(--green-700)]/10 transition-colors cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <Download className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
                 <span>Download .bib</span>
               </button>
             </div>
@@ -217,15 +217,15 @@ export function PublicationDossierDrawer({
         </div>
 
         {/* Sticky Footer Source Link */}
-        <div className="sticky bottom-0 border-t border-[#13231a]/10 bg-[#f7f5ef] px-6 sm:px-8 py-4 flex items-center justify-between gap-4">
-          <span className="text-xs text-[#596c60]">
+        <div className="sticky bottom-0 border-t border-[var(--ink)]/12 bg-[var(--cream)] px-6 sm:px-8 py-4 flex items-center justify-between gap-4">
+          <span className="text-xs text-[var(--green-700)]">
             Opens external publisher or open-access repository
           </span>
           <a
             href={publication.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 squircle-btn bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 squircle-btn bg-[var(--green-900)] text-[var(--cream)] border border-[var(--accent-gold)] hover:bg-[var(--green-600)] px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
           >
             <span>Read original publication</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

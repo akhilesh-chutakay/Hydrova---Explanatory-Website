@@ -142,17 +142,17 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
     SETUP_PHASES.find((p) => p.id === activePhaseId) ?? SETUP_PHASES[0];
 
   return (
-    <div className="bg-[#f7f5ef] text-[#13231a]">
+    <div className="bg-[var(--cream)] text-[var(--ink)]">
       {/* Page Hero Band */}
       <section
         data-nav-surface="dark"
-        className="bg-[#0d2017] text-[#f7f5ef] pt-28 pb-16 lg:pt-32 lg:pb-20 border-b border-[#a5bcae]/15"
+        className="bg-[var(--green-900)] text-[var(--cream)] pt-28 pb-16 lg:pt-32 lg:pb-20 border-b border-[var(--accent-gold)]/25"
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-10">
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex items-center gap-2 text-xs font-mono text-[#a5bcae] hover:text-[#f7f5ef] transition-colors mb-8 cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-mono text-[var(--accent-gold)] hover:text-[var(--cream)] transition-colors mb-8 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back to main site</span>
@@ -160,13 +160,13 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8">
-              <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#a5bcae] mb-3">
+              <p className="text-xs font-mono uppercase tracking-[0.16em] text-[var(--accent-gold)] mb-3">
                 Setup Blueprint
               </p>
-              <h1 className="font-serif text-3xl sm:text-5xl font-normal tracking-tight leading-[1.1] text-[#f7f5ef]">
+              <h1 className="font-serif text-3xl sm:text-5xl font-normal tracking-tight leading-[1.1] text-[var(--cream)]">
                 How to get Hydrova running on your farm.
               </h1>
-              <p className="mt-4 text-base text-[#cddbd2] leading-relaxed max-w-2xl">
+              <p className="mt-4 text-base text-[var(--cream)]/85 leading-relaxed max-w-2xl">
                 Five simple stages—from plugging in your probes to flipping on full 24/7 autopilot.
               </p>
             </div>
@@ -174,7 +174,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
               <button
                 type="button"
                 onClick={onRequestOnboarding}
-                className="inline-flex items-center gap-2 squircle-btn bg-[#f7f5ef] px-5 py-3 text-xs sm:text-sm font-semibold text-[#0d2017] hover:bg-[#efeae0] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-2 squircle-btn bg-[var(--green-900)] text-[var(--cream)] border border-[var(--accent-gold)] hover:bg-[var(--green-600)] px-5 py-3 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer"
               >
                 <span>Request guided setup</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -190,7 +190,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Phase Selector Rail */}
             <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-2.5">
-              <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-3">
+              <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-3">
                 Setup Structure · 5 Phases
               </p>
               {SETUP_PHASES.map((phase) => {
@@ -202,19 +202,19 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                     onClick={() => setActivePhaseId(phase.id)}
                     className={`w-full text-left squircle-inner px-4 py-3.5 border transition-colors cursor-pointer ${
                       selected
-                        ? 'bg-[#0d2017] text-[#f7f5ef] border-[#0d2017]'
-                        : 'bg-[#fcfbf7] text-[#13231a] border-[#13231a]/12 hover:bg-[#efeae0]'
+                        ? 'bg-[var(--green-900)] text-[var(--cream)] border-[var(--accent-gold)]'
+                        : 'bg-[var(--cream)] text-[var(--ink)] border-[var(--ink)]/14 hover:border-[var(--green-700)]/45'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono mb-1">
                       <span
                         className={`tabular-nums ${
-                          selected ? 'text-[#a5bcae]' : 'text-[#466151]'
+                          selected ? 'text-[var(--accent-gold)]' : 'text-[var(--green-700)]'
                         }`}
                       >
                         Phase {phase.step}
                       </span>
-                      <span className={selected ? 'text-[#a5bcae]' : 'text-[#596c60]'}>
+                      <span className={selected ? 'text-[var(--cream)]/80' : 'text-[var(--green-700)]'}>
                         {phase.duration}
                       </span>
                     </div>
@@ -226,29 +226,29 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
 
             {/* Right Active Phase Blueprint */}
             <div className="lg:col-span-8 space-y-6">
-              <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#466151] mb-3">
+              <div className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 sm:p-10">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--green-700)] mb-3">
                   <span className="tabular-nums">PHASE {activePhase.step} OF 05</span>
                   <span>{activePhase.duration}</span>
                 </div>
 
-                <h2 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
+                <h2 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
                   {activePhase.title}
                 </h2>
-                <p className="mt-3 text-sm sm:text-base text-[#35473c] leading-relaxed">
+                <p className="mt-3 text-sm sm:text-base text-[var(--green-900)] leading-relaxed">
                   {activePhase.purpose}
                 </p>
 
                 {/* Prerequisites Checklist */}
-                <div className="mt-8 squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5 sm:p-6">
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-3">
+                <div className="mt-8 squircle-inner border border-[var(--ink)]/12 bg-[var(--cream)] p-5 sm:p-6">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-3">
                     Required Components &amp; Inputs
                   </p>
-                  <ul className="space-y-2.5 text-sm text-[#35473c]">
+                  <ul className="space-y-2.5 text-sm text-[var(--green-900)]">
                     {activePhase.prerequisites.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <CheckSquare
-                          className="w-4 h-4 text-[#234e37] shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[var(--accent-gold)] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -262,12 +262,12 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                   {activePhase.slots.map((slot) => (
                     <div
                       key={slot.heading}
-                      className="squircle-inner border border-[#13231a]/12 bg-[#fcfbf7] p-5"
+                      className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5"
                     >
-                      <p className="text-xs font-mono uppercase tracking-wider text-[#234e37] mb-2">
+                      <p className="text-xs font-mono uppercase tracking-wider text-[var(--green-700)] mb-2">
                         {slot.heading}
                       </p>
-                      <p className="text-sm text-[#35473c] leading-relaxed">
+                      <p className="text-sm text-[var(--green-900)] leading-relaxed">
                         {slot.detail}
                       </p>
                     </div>
@@ -275,12 +275,12 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                 </div>
 
                 {/* Stage Verification Gate */}
-                <div className="mt-6 border-t border-[#13231a]/10 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="mt-6 border-t border-[var(--accent-gold)]/35 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#466151]">
+                    <p className="text-[11px] font-mono uppercase tracking-wider text-[var(--green-700)]">
                       Phase Completion Gate
                     </p>
-                    <p className="text-sm text-[#13231a] mt-1">
+                    <p className="text-sm text-[var(--ink)] mt-1">
                       {activePhase.verification}
                     </p>
                   </div>
@@ -293,7 +293,7 @@ export function HowToPage({ onBackHome, onRequestOnboarding }: HowToPageProps) {
                           SETUP_PHASES[Number(activePhase.step)].id
                         )
                       }
-                      className="inline-flex items-center gap-2 squircle-btn bg-[#13231a] px-4 py-2.5 text-xs font-semibold text-[#f7f5ef] hover:bg-[#234e37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-2 squircle-btn bg-[var(--green-900)] text-[var(--cream)] border border-[var(--accent-gold)] hover:bg-[var(--green-600)] px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>Next phase</span>
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

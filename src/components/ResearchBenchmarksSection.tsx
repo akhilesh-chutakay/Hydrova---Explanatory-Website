@@ -57,18 +57,19 @@ export function ResearchBenchmarksSection({
   return (
     <section
       id="benchmarks"
-      className="py-20 lg:py-28 border-b border-[#13231a]/10 bg-[#f7f5ef]"
+      data-nav-surface="light"
+      className="py-20 lg:py-28 border-b border-[var(--ink)]/12 bg-[var(--cream)]"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10">
         {/* Header */}
         <div className="max-w-3xl mb-10">
-          <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#466151] mb-3">
+          <p className="text-xs font-mono uppercase tracking-[0.16em] text-[var(--green-700)] mb-3">
             04. Research Data &amp; Empirical Benchmarks
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-[#13231a] leading-[1.15]">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-[var(--ink)] leading-[1.15]">
             Published measurements with explicit boundaries and provenance
           </h2>
-          <p className="mt-4 text-base text-[#35473c] leading-relaxed max-w-2xl">
+          <p className="mt-4 text-base text-[var(--green-900)] leading-relaxed max-w-2xl">
             Every quantitative figure below retains its exact study conditions, measurement
             unit, publication year, and evidence classification. Controlled experimental trials,
             commercial farm surveys, literature syntheses, and LCA models are never blended into
@@ -77,12 +78,12 @@ export function ResearchBenchmarksSection({
         </div>
 
         {/* Multi-Dimensional Filter Controls */}
-        <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-5 sm:p-6 space-y-4">
+        <div className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-5 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label
                 htmlFor="bench-cat"
-                className="block text-xs font-mono uppercase tracking-wider text-[#466151] mb-1.5"
+                className="block text-xs font-mono uppercase tracking-wider text-[var(--green-700)] mb-1.5"
               >
                 Data Category
               </label>
@@ -90,7 +91,7 @@ export function ResearchBenchmarksSection({
                 id="bench-cat"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as 'All metrics' | BenchmarkCategory)}
-                className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                className="w-full squircle-btn border border-[var(--ink)]/20 bg-[var(--cream)] px-3 py-2 text-sm text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/45"
               >
                 {CATEGORY_FILTERS.map((c) => (
                   <option key={c} value={c}>
@@ -103,7 +104,7 @@ export function ResearchBenchmarksSection({
             <div>
               <label
                 htmlFor="bench-config"
-                className="block text-xs font-mono uppercase tracking-wider text-[#466151] mb-1.5"
+                className="block text-xs font-mono uppercase tracking-wider text-[var(--green-700)] mb-1.5"
               >
                 System Configuration
               </label>
@@ -111,7 +112,7 @@ export function ResearchBenchmarksSection({
                 id="bench-config"
                 value={config}
                 onChange={(e) => setConfig(e.target.value as SystemConfigFilter)}
-                className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                className="w-full squircle-btn border border-[var(--ink)]/20 bg-[var(--cream)] px-3 py-2 text-sm text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/45"
               >
                 {CONFIG_FILTERS.map((c) => (
                   <option key={c} value={c}>
@@ -124,7 +125,7 @@ export function ResearchBenchmarksSection({
             <div>
               <label
                 htmlFor="bench-evidence"
-                className="block text-xs font-mono uppercase tracking-wider text-[#466151] mb-1.5"
+                className="block text-xs font-mono uppercase tracking-wider text-[var(--green-700)] mb-1.5"
               >
                 Evidence Classification
               </label>
@@ -132,7 +133,7 @@ export function ResearchBenchmarksSection({
                 id="bench-evidence"
                 value={evidence}
                 onChange={(e) => setEvidence(e.target.value as 'All evidence types' | EvidenceType)}
-                className="w-full squircle-btn border border-[#13231a]/18 bg-[#f7f5ef] px-3 py-2 text-sm text-[#13231a] focus:outline-none focus:ring-2 focus:ring-[#234e37]/30"
+                className="w-full squircle-btn border border-[var(--ink)]/20 bg-[var(--cream)] px-3 py-2 text-sm text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]/45"
               >
                 {EVIDENCE_FILTERS.map((ev) => (
                   <option key={ev} value={ev}>
@@ -146,8 +147,8 @@ export function ResearchBenchmarksSection({
 
         {/* Benchmark Cards & SVG Magnitude Bars */}
         {filtered.length === 0 ? (
-          <div className="mt-8 squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-10 text-center">
-            <p className="font-serif text-xl text-[#13231a]">
+          <div className="mt-8 squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-10 text-center">
+            <p className="font-serif text-xl text-[var(--ink)]">
               No benchmarks match this exact combination
             </p>
             <button
@@ -157,7 +158,7 @@ export function ResearchBenchmarksSection({
                 setConfig('All configurations');
                 setEvidence('All evidence types');
               }}
-              className="mt-4 squircle-btn bg-[#13231a] px-4 py-2 text-xs font-medium text-[#f7f5ef] cursor-pointer"
+              className="mt-4 squircle-btn bg-[var(--green-900)] border border-[var(--accent-gold)] hover:bg-[var(--green-600)] px-4 py-2 text-xs font-medium text-[var(--cream)] cursor-pointer transition-colors"
             >
               Reset benchmark filters
             </button>
@@ -174,10 +175,10 @@ export function ResearchBenchmarksSection({
               return (
                 <article
                   key={item.id}
-                  className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 flex flex-col justify-between"
+                  className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[#466151]">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono text-[var(--green-700)]">
                       <span>{item.category}</span>
                       <span aria-hidden="true">·</span>
                       <span>{item.evidenceType}</span>
@@ -185,66 +186,66 @@ export function ResearchBenchmarksSection({
                       <span className="tabular-nums">{item.publicationYear}</span>
                     </div>
 
-                    <h3 className="mt-2 font-serif text-xl text-[#13231a]">
+                    <h3 className="mt-2 font-serif text-xl text-[var(--ink)]">
                       {item.metricLabel}
                     </h3>
 
                     <div className="mt-3 flex items-baseline gap-2">
-                      <span className="font-mono text-3xl font-medium text-[#13231a] tabular-nums">
+                      <span className="font-mono text-3xl font-medium text-[var(--ink)] tabular-nums">
                         {item.valueDisplay}
                       </span>
-                      <span className="font-mono text-xs text-[#596c60]">
+                      <span className="font-mono text-xs text-[var(--green-700)]">
                         {item.unit}
                       </span>
                     </div>
 
                     {/* Visual Scale Bar (strictly scaled to own unit reference) */}
-                    <div className="mt-3 h-1.5 w-full rounded-full bg-[#efeae0] overflow-hidden">
+                    <div className="mt-3 h-1.5 w-full rounded-full bg-[var(--ink)]/12 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#234e37]"
+                        className="h-full rounded-full bg-[var(--green-700)]"
                         style={{ width: `${barWidthPct}%` }}
                       />
                     </div>
 
-                    <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs border-t border-[#13231a]/10 pt-4">
+                    <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs border-t border-[var(--accent-gold)]/30 pt-4">
                       <div>
-                        <dt className="text-[#596c60]">Configuration</dt>
-                        <dd className="text-[#13231a] font-medium mt-0.5">{item.configuration}</dd>
+                        <dt className="text-[var(--green-700)]">Configuration</dt>
+                        <dd className="text-[var(--ink)] font-medium mt-0.5">{item.configuration}</dd>
                       </div>
                       <div>
-                        <dt className="text-[#596c60]">Species Pairing</dt>
-                        <dd className="text-[#13231a] font-medium mt-0.5">{item.cropFishPairing}</dd>
+                        <dt className="text-[var(--green-700)]">Species Pairing</dt>
+                        <dd className="text-[var(--ink)] font-medium mt-0.5">{item.cropFishPairing}</dd>
                       </div>
                       <div>
-                        <dt className="text-[#596c60]">Scale &amp; Operating Model</dt>
-                        <dd className="text-[#35473c] mt-0.5">
+                        <dt className="text-[var(--green-700)]">Scale &amp; Operating Model</dt>
+                        <dd className="text-[var(--green-900)] mt-0.5">
                           {item.scale} · {item.operatingModel}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[#596c60]">Climate / Geography</dt>
-                        <dd className="text-[#35473c] mt-0.5">{item.climateZone}</dd>
+                        <dt className="text-[var(--green-700)]">Climate / Geography</dt>
+                        <dd className="text-[var(--green-900)] mt-0.5">{item.climateZone}</dd>
                       </div>
                     </dl>
 
-                    <p className="mt-3 text-xs text-[#35473c] leading-relaxed">
-                      <span className="font-semibold text-[#13231a]">Study conditions: </span>
+                    <p className="mt-3 text-xs text-[var(--green-900)] leading-relaxed">
+                      <span className="font-semibold text-[var(--ink)]">Study conditions: </span>
                       {item.studyConditions}
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-3 border-t border-[#13231a]/10 flex items-center justify-between gap-4">
-                    <span className="text-xs font-mono text-[#596c60]">
+                  <div className="mt-5 pt-3 border-t border-[var(--ink)]/12 flex items-center justify-between gap-4">
+                    <span className="text-xs font-mono text-[var(--green-700)]">
                       Source: {item.sourceLabel} ({item.publicationYear})
                     </span>
                     {pub && (
                       <button
                         type="button"
                         onClick={() => onSelectPublication(pub)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[#234e37] hover:underline cursor-pointer whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--green-700)] hover:text-[var(--ink)] hover:underline cursor-pointer whitespace-nowrap"
                       >
                         <span>Inspect source</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -255,16 +256,16 @@ export function ResearchBenchmarksSection({
         )}
 
         {/* Methodology & Limitations */}
-        <div className="mt-10 squircle-card border border-[#13231a]/12 bg-[#efeae0]/70 p-6 sm:p-8">
+        <div className="mt-10 squircle-card border border-[var(--accent-gold)]/40 bg-[var(--cream)] p-6 sm:p-8">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-[#234e37] shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="w-5 h-5 text-[var(--accent-gold)] shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h3 className="font-serif text-xl text-[#13231a]">
+              <h3 className="font-serif text-xl text-[var(--ink)]">
                 Methodology &amp; Comparative Limitations
               </h3>
-              <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm text-[#35473c] leading-relaxed">
+              <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-sm text-[var(--green-900)] leading-relaxed">
                 <div>
-                  <p className="font-semibold text-[#13231a] mb-1">
+                  <p className="font-semibold text-[var(--ink)] mb-1">
                     Why Studies Are Not Pooled
                   </p>
                   <p>
@@ -274,7 +275,7 @@ export function ResearchBenchmarksSection({
                   </p>
                 </div>
                 <div>
-                  <p className="font-semibold text-[#13231a] mb-1">
+                  <p className="font-semibold text-[var(--ink)] mb-1">
                     Evidence Hierarchy
                   </p>
                   <p>
@@ -284,7 +285,7 @@ export function ResearchBenchmarksSection({
                   </p>
                 </div>
                 <div>
-                  <p className="font-semibold text-[#13231a] mb-1">
+                  <p className="font-semibold text-[var(--ink)] mb-1">
                     Reporting Gaps in Literature
                   </p>
                   <p>

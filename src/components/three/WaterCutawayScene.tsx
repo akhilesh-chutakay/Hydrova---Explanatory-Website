@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
   detectSoftwareWebGL,
   disposeObject3D,
+  getThemeColor,
   scheduleAfterDraw,
 } from './threeUtils';
 
@@ -95,9 +96,16 @@ export function WaterCutawayScene() {
     const width = mount.clientWidth || 720;
     const height = mount.clientHeight || 420;
 
+    const cGreen900 = getThemeColor('--green-900');
+    const cGreen700 = getThemeColor('--green-700');
+    const cGreen600 = getThemeColor('--green-600');
+    const cGold = getThemeColor('--accent-gold');
+    const cCream = getThemeColor('--cream');
+    const cInk = getThemeColor('--ink');
+
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#0f241a');
-    scene.fog = new THREE.Fog('#0f241a', 14, 28);
+    scene.background = new THREE.Color(cGreen900);
+    scene.fog = new THREE.Fog(cGreen900, 14, 28);
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 80);
     camera.position.set(...STAGE_DETAILS.overview.position);
@@ -118,8 +126,8 @@ export function WaterCutawayScene() {
     scene.environment = envTexture;
     pmremGenerator.dispose();
 
-    scene.add(new THREE.HemisphereLight('#bfe4d8', '#0a1811', 0.9));
-    const keyLight = new THREE.DirectionalLight('#fff2db', 1.6);
+    scene.add(new THREE.HemisphereLight(cCream, cInk, 0.9));
+    const keyLight = new THREE.DirectionalLight(cCream, 1.6);
     keyLight.position.set(6, 10, 7);
     scene.add(keyLight);
 
@@ -141,7 +149,7 @@ export function WaterCutawayScene() {
     const deck = new THREE.Mesh(
       new THREE.BoxGeometry(8.2, 0.14, 4.4),
       new THREE.MeshStandardMaterial({
-        color: '#173124',
+        color: cInk,
         roughness: 0.85,
         metalness: 0.1,
       })
@@ -151,13 +159,13 @@ export function WaterCutawayScene() {
 
     // Cutaway Vessel Material (half-section open)
     const wallMat = new THREE.MeshStandardMaterial({
-      color: '#254736',
+      color: cGreen700,
       roughness: 0.45,
       metalness: 0.25,
       side: THREE.DoubleSide,
     });
     const waterCutMat = new THREE.MeshPhysicalMaterial({
-      color: '#3f8f94',
+      color: cGreen600,
       roughness: 0.14,
       transparent: true,
       opacity: 0.52,
@@ -189,7 +197,7 @@ export function WaterCutawayScene() {
 
     const sludgeCone = new THREE.Mesh(
       new THREE.ConeGeometry(0.48, 0.45, 24),
-      new THREE.MeshStandardMaterial({ color: '#6b5b3e', roughness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: cGold, roughness: 0.8 })
     );
     sludgeCone.rotation.x = Math.PI;
     sludgeCone.position.set(-0.85, 0.18, -0.5);
@@ -233,7 +241,7 @@ export function WaterCutawayScene() {
     scene.add(sumpTank);
 
     // Crop leaves along raceway
-    const cropMat = new THREE.MeshStandardMaterial({ color: '#6ea868', roughness: 0.55 });
+    const cropMat = new THREE.MeshStandardMaterial({ color: cGreen700, roughness: 0.55 });
     for (let cx = 1.8; cx <= 3.3; cx += 0.5) {
       for (let cz = -0.3; cz <= 0.6; cz += 0.45) {
         const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 1), cropMat);
@@ -263,9 +271,9 @@ export function WaterCutawayScene() {
     const flowTube = new THREE.Mesh(
       new THREE.TubeGeometry(flowCurve, 72, 0.04, 10, true),
       new THREE.MeshStandardMaterial({
-        color: '#6bb8be',
+        color: cGold,
         transparent: true,
-        opacity: 0.45,
+        opacity: 0.42,
         roughness: 0.25,
       })
     );
@@ -275,9 +283,9 @@ export function WaterCutawayScene() {
     const packetMesh = new THREE.InstancedMesh(
       new THREE.SphereGeometry(0.055, 10, 10),
       new THREE.MeshStandardMaterial({
-        color: '#a8e2df',
-        emissive: '#59b5b2',
-        emissiveIntensity: 0.7,
+        color: cCream,
+        emissive: cGold,
+        emissiveIntensity: 0.65,
       }),
       packetCount
     );
@@ -364,7 +372,7 @@ export function WaterCutawayScene() {
   const currentStage = STAGE_DETAILS[activeStage];
 
   return (
-    <div className="squircle-card border border-[#13231a]/12 bg-[#0f241a] overflow-hidden">
+    <div className="squircle-card border border-[var(--accent-gold)]/30 bg-[var(--green-900)] overflow-hidden">
       <div className="relative h-[380px] sm:h-[420px] w-full">
         <div
           ref={mountRef}
@@ -372,12 +380,12 @@ export function WaterCutawayScene() {
           aria-label="Interactive 3D cutaway of water circulation and filtration boundaries"
         />
         <div className="pointer-events-none absolute top-4 left-4 right-4 flex justify-between items-start gap-4">
-          <div className="squircle-inner border border-[#a5bcae]/25 bg-[#0a1a12]/95 px-3.5 py-2 max-w-md">
-            <p className="text-xs font-semibold text-[#f7f5ef]">{currentStage.label}</p>
-            <p className="text-xs text-[#b7cbc0] mt-0.5 leading-relaxed">
+          <div className="squircle-inner border border-[var(--accent-gold)]/35 bg-[var(--ink)]/95 px-3.5 py-2 max-w-md">
+            <p className="text-xs font-semibold text-[var(--cream)]">{currentStage.label}</p>
+            <p className="text-xs text-[var(--cream)]/85 mt-0.5 leading-relaxed">
               {currentStage.boundaryNote}
             </p>
-            <p className="text-[11px] font-mono text-[#9ec7b4] mt-1 leading-relaxed">
+            <p className="text-[11px] font-mono text-[var(--accent-gold)] mt-1 leading-relaxed">
               {currentStage.aiHelp}
             </p>
           </div>
@@ -385,7 +393,7 @@ export function WaterCutawayScene() {
       </div>
 
       {/* Stage Focus Controls */}
-      <div className="border-t border-[#a5bcae]/20 bg-[#0b1c14] px-4 py-3 flex flex-wrap items-center gap-1.5">
+      <div className="border-t border-[var(--accent-gold)]/25 bg-[var(--ink)] px-4 py-3 flex flex-wrap items-center gap-1.5">
         {(Object.keys(STAGE_DETAILS) as CutawayStageKey[]).map((key) => {
           const active = activeStage === key;
           return (
@@ -393,10 +401,10 @@ export function WaterCutawayScene() {
               key={key}
               type="button"
               onClick={() => handleStageSelect(key)}
-              className={`squircle-btn px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`squircle-btn px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                 active
-                  ? 'bg-[#f7f5ef] text-[#0d2017]'
-                  : 'bg-[#142d21] text-[#b4c7bc] hover:text-[#f7f5ef]'
+                  ? 'bg-[var(--green-900)] text-[var(--cream)] border-[var(--accent-gold)]'
+                  : 'bg-[var(--green-700)]/45 border-transparent text-[var(--cream)]/85 hover:text-[var(--cream)] hover:bg-[var(--green-600)]'
               }`}
             >
               {STAGE_DETAILS[key].label}

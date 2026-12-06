@@ -154,9 +154,9 @@ export function ResearchInsightsSection({
         key={pub.id}
         type="button"
         onClick={() => onSelectPublication(pub)}
-        className="inline-flex items-center gap-1.5 squircle-btn border border-[#13231a]/15 bg-[#f7f5ef] px-3 py-1.5 text-xs font-medium text-[#13231a] hover:bg-[#efeae0] transition-colors cursor-pointer"
+        className="inline-flex items-center gap-1.5 squircle-btn border border-[var(--ink)]/18 bg-[var(--cream)] px-3 py-1.5 text-xs font-medium text-[var(--ink)] hover:border-[var(--green-700)] transition-colors cursor-pointer"
       >
-        <BookOpen className="w-3.5 h-3.5 text-[#234e37]" aria-hidden="true" />
+        <BookOpen className="w-3.5 h-3.5 text-[var(--accent-gold)]" aria-hidden="true" />
         <span>
           {pub.authors[0]} ({pub.year})
         </span>
@@ -167,17 +167,18 @@ export function ResearchInsightsSection({
   return (
     <section
       id="data-insights"
-      className="py-20 lg:py-28 border-b border-[#13231a]/10 bg-[#efeae0]/45"
+      data-nav-surface="light"
+      className="py-20 lg:py-28 border-b border-[var(--ink)]/12 bg-[var(--cream)]"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10">
         <div className="max-w-3xl mb-10">
-          <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#466151] mb-3">
+          <p className="text-xs font-mono uppercase tracking-[0.16em] text-[var(--green-700)] mb-3">
             03. Research Insights — Science Explained Visually
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-[#13231a] leading-[1.15]">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight text-[var(--ink)] leading-[1.15]">
             Translating coupled biology and engineering into clear visual mechanics
           </h2>
-          <p className="mt-4 text-base text-[#35473c] leading-relaxed max-w-2xl">
+          <p className="mt-4 text-base text-[var(--green-900)] leading-relaxed max-w-2xl">
             Explore five interactive scientific models showing how microbial chemistry,
             biomass stoichiometry, hydraulic recirculation, energy boundaries, and AI feedback
             govern aquaponics performance.
@@ -199,10 +200,10 @@ export function ResearchInsightsSection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setActiveTab(tab.key)}
-                className={`squircle-btn px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`squircle-btn px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                   active
-                    ? 'bg-[#13231a] text-[#f7f5ef]'
-                    : 'bg-[#fcfbf7] border border-[#13231a]/12 text-[#35473c] hover:text-[#13231a]'
+                    ? 'bg-[var(--green-900)] text-[var(--cream)] border-[var(--accent-gold)]'
+                    : 'bg-[var(--cream)] border-[var(--ink)]/15 text-[var(--green-700)] hover:text-[var(--ink)]'
                 }`}
               >
                 {tab.label}
@@ -213,13 +214,13 @@ export function ResearchInsightsSection({
 
         {/* 1. NITROGEN CYCLE */}
         {activeTab === 'nitrogen' && (
-          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7">
-                <h3 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
+                <h3 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
                   Understanding the nitrogen cycle
                 </h3>
-                <p className="mt-2.5 text-sm text-[#35473c] leading-relaxed">
+                <p className="mt-2.5 text-sm text-[var(--green-900)] leading-relaxed">
                   Fish retain only 25–35% of dietary feed nitrogen as body mass. The
                   remainder enters water primarily as total ammonia nitrogen (TAN), which
                   chemolithotrophic bacteria oxidize sequentially into nitrate before roots
@@ -228,7 +229,7 @@ export function ResearchInsightsSection({
                 </p>
 
                 {/* Animated SVG Biological Nitrogen Pathway */}
-                <div className="mt-6 squircle-inner border border-[#13231a]/10 bg-[#0d2017] p-5 text-[#f7f5ef] overflow-x-auto">
+                <div className="mt-6 squircle-inner border border-[var(--accent-gold)]/30 bg-[var(--green-900)] p-5 text-[var(--cream)] overflow-x-auto">
                   <svg
                     viewBox="0 0 760 220"
                     className="w-full min-w-[580px] h-auto"
@@ -244,14 +245,14 @@ export function ResearchInsightsSection({
                         refY="3"
                         orient="auto"
                       >
-                        <path d="M0,0 L0,6 L7,3 z" fill="#8fb59f" />
+                        <path d="M0,0 L0,6 L7,3 z" fill="var(--accent-gold)" />
                       </marker>
                     </defs>
 
                     {/* Flow paths */}
                     <path
                       d="M 150 92 L 222 92"
-                      stroke="#8fb59f"
+                      stroke="var(--accent-gold)"
                       strokeWidth="2"
                       strokeDasharray="5 4"
                       markerEnd="url(#arrow-sage)"
@@ -266,7 +267,7 @@ export function ResearchInsightsSection({
                     </path>
                     <path
                       d="M 358 92 L 430 92"
-                      stroke="#8fb59f"
+                      stroke="var(--accent-gold)"
                       strokeWidth="2"
                       strokeDasharray="5 4"
                       markerEnd="url(#arrow-sage)"
@@ -281,7 +282,7 @@ export function ResearchInsightsSection({
                     </path>
                     <path
                       d="M 566 92 L 622 92"
-                      stroke="#8fb59f"
+                      stroke="var(--accent-gold)"
                       strokeWidth="2"
                       strokeDasharray="5 4"
                       markerEnd="url(#arrow-sage)"
@@ -296,64 +297,64 @@ export function ResearchInsightsSection({
                     </path>
 
                     {/* Node 1: Fish Excretion */}
-                    <rect x="16" y="42" width="134" height="100" rx="17" fill="#163325" stroke="#5d7a67" />
-                    <text x="83" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
+                    <rect x="16" y="42" width="134" height="100" rx="17" fill="var(--green-700)" stroke="var(--accent-gold)" />
+                    <text x="83" y="70" textAnchor="middle" fill="var(--cream)" fillOpacity="0.88" fontSize="11" fontFamily="IBM Plex Mono">
                       STAGE 01
                     </text>
-                    <text x="83" y="92" textAnchor="middle" fill="#f7f5ef" fontSize="14" fontWeight="600">
+                    <text x="83" y="92" textAnchor="middle" fill="var(--cream)" fontSize="14" fontWeight="600">
                       Fish Excretion
                     </text>
-                    <text x="83" y="114" textAnchor="middle" fill="#d89b5f" fontSize="12" fontFamily="IBM Plex Mono">
+                    <text x="83" y="114" textAnchor="middle" fill="var(--cream)" fillOpacity="0.9" fontSize="12" fontFamily="IBM Plex Mono">
                       NH3 / NH4+
                     </text>
 
                     {/* Node 2: Nitrosomonas */}
-                    <rect x="228" y="42" width="130" height="100" rx="17" fill="#163325" stroke="#5d7a67" />
-                    <text x="293" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
+                    <rect x="228" y="42" width="130" height="100" rx="17" fill="var(--green-700)" stroke="var(--accent-gold)" />
+                    <text x="293" y="70" textAnchor="middle" fill="var(--cream)" fillOpacity="0.88" fontSize="11" fontFamily="IBM Plex Mono">
                       AOB BIOFILM
                     </text>
-                    <text x="293" y="92" textAnchor="middle" fill="#f7f5ef" fontSize="14" fontWeight="600">
+                    <text x="293" y="92" textAnchor="middle" fill="var(--cream)" fontSize="14" fontWeight="600">
                       Nitrosomonas
                     </text>
-                    <text x="293" y="114" textAnchor="middle" fill="#e0c36c" fontSize="12" fontFamily="IBM Plex Mono">
+                    <text x="293" y="114" textAnchor="middle" fill="var(--cream)" fillOpacity="0.9" fontSize="12" fontFamily="IBM Plex Mono">
                       → Nitrite (NO2-)
                     </text>
 
                     {/* Node 3: Nitrospira */}
-                    <rect x="436" y="42" width="130" height="100" rx="17" fill="#163325" stroke="#5d7a67" />
-                    <text x="501" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
+                    <rect x="436" y="42" width="130" height="100" rx="17" fill="var(--green-700)" stroke="var(--accent-gold)" />
+                    <text x="501" y="70" textAnchor="middle" fill="var(--cream)" fillOpacity="0.88" fontSize="11" fontFamily="IBM Plex Mono">
                       NOB BIOFILM
                     </text>
-                    <text x="501" y="92" textAnchor="middle" fill="#f7f5ef" fontSize="14" fontWeight="600">
+                    <text x="501" y="92" textAnchor="middle" fill="var(--cream)" fontSize="14" fontWeight="600">
                       Nitrospira
                     </text>
-                    <text x="501" y="114" textAnchor="middle" fill="#7fd49a" fontSize="12" fontFamily="IBM Plex Mono">
+                    <text x="501" y="114" textAnchor="middle" fill="var(--cream)" fillOpacity="0.9" fontSize="12" fontFamily="IBM Plex Mono">
                       → Nitrate (NO3-)
                     </text>
 
                     {/* Node 4: Plant Uptake */}
-                    <rect x="628" y="42" width="118" height="100" rx="17" fill="#1b3d2d" stroke="#8fb59f" />
-                    <text x="687" y="70" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
+                    <rect x="628" y="42" width="118" height="100" rx="17" fill="var(--green-700)" stroke="var(--accent-gold)" />
+                    <text x="687" y="70" textAnchor="middle" fill="var(--cream)" fillOpacity="0.88" fontSize="11" fontFamily="IBM Plex Mono">
                       RHIZOSPHERE
                     </text>
-                    <text x="687" y="92" textAnchor="middle" fill="#f7f5ef" fontSize="14" fontWeight="600">
+                    <text x="687" y="92" textAnchor="middle" fill="var(--cream)" fontSize="14" fontWeight="600">
                       Plant Uptake
                     </text>
-                    <text x="687" y="114" textAnchor="middle" fill="#b7dfd0" fontSize="12" fontFamily="IBM Plex Mono">
+                    <text x="687" y="114" textAnchor="middle" fill="var(--cream)" fillOpacity="0.9" fontSize="12" fontFamily="IBM Plex Mono">
                       Clean Return
                     </text>
 
                     {/* Bottom Oxygenation Caption */}
-                    <text x="395" y="182" textAnchor="middle" fill="#a5bcae" fontSize="11" fontFamily="IBM Plex Mono">
+                    <text x="395" y="182" textAnchor="middle" fill="var(--accent-gold)" fontSize="11" fontFamily="IBM Plex Mono">
                       Aerobic obligation: ~4.57 g O2 consumed per g NH4+-N oxidized to NO3-
                     </text>
                   </svg>
                 </div>
 
                 {/* Interactive Sliders */}
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
                   <div>
-                    <div className="flex justify-between text-xs font-medium text-[#13231a]">
+                    <div className="flex justify-between text-xs font-medium text-[var(--ink)]">
                       <label htmlFor="ph-slider">System Water pH</label>
                       <span className="font-mono tabular-nums">{waterPh.toFixed(1)}</span>
                     </div>
@@ -365,15 +366,15 @@ export function ResearchInsightsSection({
                       step={0.1}
                       value={waterPh}
                       onChange={(e) => setWaterPh(Number(e.target.value))}
-                      className="w-full mt-2 accent-[#234e37] cursor-pointer"
+                      className="w-full mt-2 accent-[var(--green-700)] cursor-pointer"
                     />
-                    <p className="text-[11px] text-[#596c60] mt-1">
+                    <p className="text-[11px] text-[var(--green-700)] mt-1">
                       Plants favor 5.8–6.2 · Nitrifiers favor 7.0–7.8 · Coupled target: 6.8–7.0
                     </p>
                   </div>
 
                   <div>
-                    <div className="flex justify-between text-xs font-medium text-[#13231a]">
+                    <div className="flex justify-between text-xs font-medium text-[var(--ink)]">
                       <label htmlFor="do-slider">Dissolved Oxygen (DO)</label>
                       <span className="font-mono tabular-nums">{dissolvedO2.toFixed(1)} mg/L</span>
                     </div>
@@ -385,9 +386,9 @@ export function ResearchInsightsSection({
                       step={0.1}
                       value={dissolvedO2}
                       onChange={(e) => setDissolvedO2(Number(e.target.value))}
-                      className="w-full mt-2 accent-[#234e37] cursor-pointer"
+                      className="w-full mt-2 accent-[var(--green-700)] cursor-pointer"
                     />
-                    <p className="text-[11px] text-[#596c60] mt-1">
+                    <p className="text-[11px] text-[var(--green-700)] mt-1">
                       Below 4.5 mg/L stalls nitrification and risks anoxic denitrification
                     </p>
                   </div>
@@ -396,51 +397,51 @@ export function ResearchInsightsSection({
 
               {/* Right Readout & Takeaways */}
               <div className="lg:col-span-5 space-y-6">
-                <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5 space-y-4">
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
+                <div className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5 space-y-4">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)]">
                     Sensitivity Diagnostics (Educational Model)
                   </p>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-xs text-[#596c60]">Relative Biofilter Rate</p>
-                      <p className="text-2xl font-mono font-medium text-[#13231a] tabular-nums mt-0.5">
+                      <p className="text-xs text-[var(--green-700)]">Relative Biofilter Rate</p>
+                      <p className="text-2xl font-mono font-medium text-[var(--ink)] tabular-nums mt-0.5">
                         {nitrifierEfficiency}%
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-[#596c60]">Toxic NH3 Fraction (26 °C)</p>
-                      <p className="text-2xl font-mono font-medium text-[#13231a] tabular-nums mt-0.5">
+                      <p className="text-xs text-[var(--green-700)]">Toxic NH3 Fraction (26 °C)</p>
+                      <p className="text-2xl font-mono font-medium text-[var(--ink)] tabular-nums mt-0.5">
                         {unionizedNh3Share}%
                       </p>
                     </div>
                   </div>
-                  <div className="pt-3 border-t border-[#13231a]/10">
-                    <p className="text-xs text-[#596c60]">Plant Iron / Micronutrient Availability</p>
-                    <p className="text-sm font-semibold text-[#234e37] mt-0.5">
+                  <div className="pt-3 border-t border-[var(--accent-gold)]/30">
+                    <p className="text-xs text-[var(--green-700)]">Plant Iron / Micronutrient Availability</p>
+                    <p className="text-sm font-semibold text-[var(--green-900)] mt-0.5">
                       {ironBioavailability}
                     </p>
                   </div>
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Key Takeaways
                   </p>
-                  <ul className="space-y-2 text-sm text-[#35473c] leading-relaxed">
+                  <ul className="space-y-2 text-sm text-[var(--green-900)] leading-relaxed">
                     <li>• High pH shifts ammonium (NH4+) toward unionized ammonia (NH3), which is acutely toxic to fish gills.</li>
                     <li>• Acidic pH below 6.4 enhances iron solubility for roots but slows Nitrosomonas oxidation—requiring alkalinity buffering.</li>
                     <li>• Continuous aeration keeps biofilters aerobic and prevents nitrate loss via denitrification.</li>
                   </ul>
                 </div>
 
-                <div className="border-t border-[#13231a]/10 pt-4">
-                  <p className="text-[11px] font-mono text-[#466151] leading-relaxed">
+                <div className="border-t border-[var(--accent-gold)]/30 pt-4">
+                  <p className="text-[11px] font-mono text-[var(--green-700)] leading-relaxed">
                     Hydrova AI: Forecasts post-feeding TAN spikes and alerts growers before pH or oxygen drift stalls nitrification.
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Research References
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -455,13 +456,13 @@ export function ResearchInsightsSection({
 
         {/* 2. FISH & PLANT RELATIONSHIP */}
         {activeTab === 'symbiosis' && (
-          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7">
-                <h3 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
+                <h3 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
                   The relationship between fish and plants
                 </h3>
-                <p className="mt-2.5 text-sm text-[#35473c] leading-relaxed">
+                <p className="mt-2.5 text-sm text-[var(--green-900)] leading-relaxed">
                   Daily fish feed mass governs total nutrient flux entering the hydroponic
                   zone. Comparing coupled single-loop layouts against decoupled double
                   recirculating systems (DRAPS) illustrates how engineering architecture resolves
@@ -469,14 +470,14 @@ export function ResearchInsightsSection({
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <div className="flex items-center gap-1 p-1 squircle-inner bg-[#efeae0]">
+                  <div className="flex items-center gap-1 p-1 squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)]">
                     <button
                       type="button"
                       onClick={() => setArchitecture('coupled')}
                       className={`px-3 py-1.5 squircle-btn text-xs font-medium cursor-pointer transition-colors ${
                         architecture === 'coupled'
-                          ? 'bg-[#fcfbf7] text-[#13231a]'
-                          : 'text-[#4a5d52]'
+                          ? 'bg-[var(--green-700)] text-[var(--cream)]'
+                          : 'text-[var(--green-700)] hover:text-[var(--ink)]'
                       }`}
                     >
                       Coupled Single-Loop (SRAPS)
@@ -486,22 +487,22 @@ export function ResearchInsightsSection({
                       onClick={() => setArchitecture('decoupled')}
                       className={`px-3 py-1.5 squircle-btn text-xs font-medium cursor-pointer transition-colors ${
                         architecture === 'decoupled'
-                          ? 'bg-[#fcfbf7] text-[#13231a]'
-                          : 'text-[#4a5d52]'
+                          ? 'bg-[var(--green-700)] text-[var(--cream)]'
+                          : 'text-[var(--green-700)] hover:text-[var(--ink)]'
                       }`}
                     >
                       Decoupled Double-Loop (DRAPS)
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-1 p-1 squircle-inner bg-[#efeae0]">
+                  <div className="flex items-center gap-1 p-1 squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)]">
                     <button
                       type="button"
                       onClick={() => setCropGuild('leafy')}
                       className={`px-3 py-1.5 squircle-btn text-xs font-medium cursor-pointer transition-colors ${
                         cropGuild === 'leafy'
-                          ? 'bg-[#fcfbf7] text-[#13231a]'
-                          : 'text-[#4a5d52]'
+                          ? 'bg-[var(--green-700)] text-[var(--cream)]'
+                          : 'text-[var(--green-700)] hover:text-[var(--ink)]'
                       }`}
                     >
                       Leafy Greens &amp; Herbs
@@ -511,8 +512,8 @@ export function ResearchInsightsSection({
                       onClick={() => setCropGuild('fruiting')}
                       className={`px-3 py-1.5 squircle-btn text-xs font-medium cursor-pointer transition-colors ${
                         cropGuild === 'fruiting'
-                          ? 'bg-[#fcfbf7] text-[#13231a]'
-                          : 'text-[#4a5d52]'
+                          ? 'bg-[var(--green-700)] text-[var(--cream)]'
+                          : 'text-[var(--green-700)] hover:text-[var(--ink)]'
                       }`}
                     >
                       Fruiting Crops (Tomato)
@@ -522,28 +523,28 @@ export function ResearchInsightsSection({
 
                 {/* Comparison Matrix */}
                 <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
-                    <p className="text-xs font-mono uppercase tracking-wider text-[#466151]">
+                  <div className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
+                    <p className="text-xs font-mono uppercase tracking-wider text-[var(--green-700)]">
                       Aquaculture Loop Regime
                     </p>
-                    <p className="font-serif text-xl text-[#13231a] mt-1">
+                    <p className="font-serif text-xl text-[var(--ink)] mt-1">
                       {architecture === 'coupled' ? 'Shared pH 6.8 – 7.0' : 'Independent pH 7.2 – 7.6'}
                     </p>
-                    <p className="text-xs text-[#35473c] mt-2 leading-relaxed">
+                    <p className="text-xs text-[var(--green-900)] mt-2 leading-relaxed">
                       {architecture === 'coupled'
                         ? 'Water cycles continuously from biofilter through plant beds and straight back to fish tanks, requiring strict chemical restraint.'
                         : 'RAS water circulates solely between fish and biofilter; surplus nutrient water flows one-way to crops via valve.'}
                     </p>
                   </div>
 
-                  <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
-                    <p className="text-xs font-mono uppercase tracking-wider text-[#466151]">
+                  <div className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
+                    <p className="text-xs font-mono uppercase tracking-wider text-[var(--green-700)]">
                       Hydroponic Crop Regime
                     </p>
-                    <p className="font-serif text-xl text-[#13231a] mt-1">
+                    <p className="font-serif text-xl text-[var(--ink)] mt-1">
                       {architecture === 'coupled' ? 'Shared pH 6.8 – 7.0' : 'Independent pH 5.8 – 6.0'}
                     </p>
-                    <p className="text-xs text-[#35473c] mt-2 leading-relaxed">
+                    <p className="text-xs text-[var(--green-900)] mt-2 leading-relaxed">
                       {cropGuild === 'leafy'
                         ? 'FAO feed rate benchmark: 40–50 g fish feed/m2/day sustains high-density lettuce and basil.'
                         : 'FAO feed rate benchmark: 50–80 g fish feed/m2/day; fruiting tomatoes benefit from K, Ca, and Fe supplementation.'}
@@ -553,38 +554,38 @@ export function ResearchInsightsSection({
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
+                <div className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)]">
                     Stoichiometric Sizing Anchor
                   </p>
-                  <p className="mt-2 font-mono text-3xl font-medium text-[#13231a] tabular-nums">
+                  <p className="mt-2 font-mono text-3xl font-medium text-[var(--ink)] tabular-nums">
                     {cropGuild === 'leafy' ? '40 – 50' : '50 – 80'}{' '}
-                    <span className="text-xs text-[#596c60]">g feed / m² / day</span>
+                    <span className="text-xs text-[var(--green-700)]">g feed / m² / day</span>
                   </p>
-                  <p className="mt-2 text-xs text-[#35473c] leading-relaxed">
+                  <p className="mt-2 text-xs text-[var(--green-900)] leading-relaxed">
                     Staggered fish stocking (e.g., 6-week UVI cohort intervals) avoids sudden drops
                     in daily feed input when a harvest batch exits the facility.
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Key Takeaways
                   </p>
-                  <ul className="space-y-2 text-sm text-[#35473c] leading-relaxed">
+                  <ul className="space-y-2 text-sm text-[var(--green-900)] leading-relaxed">
                     <li>• Fish are the biological nutrient engine; plants act as tertiary nutrient scrubbers.</li>
                     <li>• Coupled systems maximize simplicity for leafy greens; decoupled DRAPS architectures unlock peak mineral dosing for fruiting crops.</li>
                   </ul>
                 </div>
 
-                <div className="border-t border-[#13231a]/10 pt-4">
-                  <p className="text-[11px] font-mono text-[#466151] leading-relaxed">
+                <div className="border-t border-[var(--accent-gold)]/30 pt-4">
+                  <p className="text-[11px] font-mono text-[var(--green-700)] leading-relaxed">
                     Hydrova AI: Aligns fish feed rations with canopy growth stage and paces decoupled nutrient dosing automatically.
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Research References
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -600,17 +601,17 @@ export function ResearchInsightsSection({
 
         {/* 3. WATER CIRCULATION 3D CUTAWAY */}
         {activeTab === 'water' && (
-          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-8">
                 <WaterCutawayScene />
               </div>
               <div className="lg:col-span-4 space-y-6">
                 <div>
-                  <h3 className="font-serif text-2xl text-[#13231a]">
+                  <h3 className="font-serif text-2xl text-[var(--ink)]">
                     Water circulation and resource efficiency
                   </h3>
-                  <p className="mt-2.5 text-sm text-[#35473c] leading-relaxed">
+                  <p className="mt-2.5 text-sm text-[var(--green-900)] leading-relaxed">
                     Inspect the hydraulic stages of a closed-loop system. Rapid mechanical
                     solids removal protects downstream biofiltration and root oxygenation while
                     holding daily makeup water near 1.5% of total volume.
@@ -618,24 +619,24 @@ export function ResearchInsightsSection({
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Key Takeaways
                   </p>
-                  <ul className="space-y-2 text-sm text-[#35473c] leading-relaxed">
+                  <ul className="space-y-2 text-sm text-[var(--green-900)] leading-relaxed">
                     <li>• Gravity-cascaded vessels minimize pumping lifts, reducing electricity consumption.</li>
                     <li>• Swirl clarifiers capture &gt;60 μm particulates before they mineralize anoxically inside grow beds.</li>
                     <li>• Evapotranspiration and clarifier sludge purges define the primary water exit boundaries.</li>
                   </ul>
                 </div>
 
-                <div className="border-t border-[#13231a]/10 pt-4">
-                  <p className="text-[11px] font-mono text-[#466151] leading-relaxed">
+                <div className="border-t border-[var(--accent-gold)]/30 pt-4">
+                  <p className="text-[11px] font-mono text-[var(--green-700)] leading-relaxed">
                     Hydrova AI: Coordinates pump speed, clarifier purge timing, and sump level safeguards to cut parasitic power use.
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Research References
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -650,13 +651,13 @@ export function ResearchInsightsSection({
 
         {/* 4. ENERGY & LCA TRADE-OFFS */}
         {activeTab === 'energy' && (
-          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7">
-                <h3 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
+                <h3 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
                   Energy and environmental trade-offs
                 </h3>
-                <p className="mt-2.5 text-sm text-[#35473c] leading-relaxed">
+                <p className="mt-2.5 text-sm text-[var(--green-900)] leading-relaxed">
                   Published Life Cycle Assessments (LCAs) show that while aquaponics saves
                   freshwater, continuous water pumping, aeration, and climate heating can
                   dominate carbon footprint and erode commercial margins if unmanaged.
@@ -668,10 +669,10 @@ export function ResearchInsightsSection({
                       key={k}
                       type="button"
                       onClick={() => setClimateKey(k)}
-                      className={`squircle-btn px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`squircle-btn px-3 py-2 text-xs font-medium transition-colors cursor-pointer border ${
                         climateKey === k
-                          ? 'bg-[#13231a] text-[#f7f5ef]'
-                          : 'bg-[#efeae0] text-[#35473c] hover:text-[#13231a]'
+                          ? 'bg-[var(--green-900)] text-[var(--cream)] border-[var(--accent-gold)]'
+                          : 'bg-[var(--cream)] border-[var(--ink)]/15 text-[var(--green-700)] hover:text-[var(--ink)]'
                       }`}
                     >
                       {CLIMATE_PROFILES[k].name}
@@ -680,23 +681,23 @@ export function ResearchInsightsSection({
                 </div>
 
                 {/* SVG Proportional Burden Bar */}
-                <div className="mt-6 squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5 space-y-4">
-                  <p className="text-xs font-mono uppercase tracking-wider text-[#466151]">
+                <div className="mt-6 squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5 space-y-4">
+                  <p className="text-xs font-mono uppercase tracking-wider text-[var(--green-700)]">
                     Illustrative Environmental Burden Drivers ({currentClimate.reference})
                   </p>
                   {[
-                    { label: 'Water Circulation Pumping', pct: currentClimate.pumpingPct, color: '#234e37' },
-                    { label: 'Dissolved Oxygen Aeration', pct: currentClimate.aerationPct, color: '#466151' },
-                    { label: 'Thermal Heating / Cooling', pct: currentClimate.heatingPct, color: '#8f6b3e' },
-                    { label: 'Supplemental Lighting', pct: currentClimate.lightingPct, color: '#7f9b89' },
-                    { label: 'Fish Feed Embodied Burden', pct: currentClimate.feedEmbodiedPct, color: '#596c60' },
+                    { label: 'Water Circulation Pumping', pct: currentClimate.pumpingPct, color: 'var(--green-900)' },
+                    { label: 'Dissolved Oxygen Aeration', pct: currentClimate.aerationPct, color: 'var(--green-700)' },
+                    { label: 'Thermal Heating / Cooling', pct: currentClimate.heatingPct, color: 'var(--accent-gold)' },
+                    { label: 'Supplemental Lighting', pct: currentClimate.lightingPct, color: 'var(--green-600)' },
+                    { label: 'Fish Feed Embodied Burden', pct: currentClimate.feedEmbodiedPct, color: 'var(--ink)' },
                   ].map((item) => (
                     <div key={item.label}>
-                      <div className="flex justify-between text-xs text-[#13231a] mb-1">
+                      <div className="flex justify-between text-xs text-[var(--ink)] mb-1">
                         <span>{item.label}</span>
                         <span className="font-mono tabular-nums">{item.pct}% relative share</span>
                       </div>
-                      <div className="h-2.5 w-full rounded-full bg-[#e2dcd0] overflow-hidden">
+                      <div className="h-2.5 w-full rounded-full bg-[var(--ink)]/12 overflow-hidden">
                         <div
                           className="h-full rounded-full transition-all duration-300"
                           style={{ width: `${item.pct}%`, backgroundColor: item.color }}
@@ -704,43 +705,43 @@ export function ResearchInsightsSection({
                       </div>
                     </div>
                   ))}
-                  <p className="text-[11px] text-[#596c60] pt-1">
+                  <p className="text-[11px] text-[var(--green-700)] pt-1">
                     Note: Proportional shares reflect LCA sensitivity trends reported across Boxman et al. (2017) and Forchino et al. (2017); exact facility percentages vary by local grid intensity and climate.
                   </p>
                 </div>
               </div>
 
               <div className="lg:col-span-5 space-y-6">
-                <div className="squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-5">
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151]">
+                <div className="squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)]">
                     Scenario Analysis
                   </p>
-                  <p className="text-sm font-medium text-[#13231a] mt-2">
+                  <p className="text-sm font-medium text-[var(--ink)] mt-2">
                     {currentClimate.name}
                   </p>
-                  <p className="text-sm text-[#35473c] mt-2 leading-relaxed">
+                  <p className="text-sm text-[var(--green-900)] mt-2 leading-relaxed">
                     {currentClimate.note}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Key Takeaways
                   </p>
-                  <ul className="space-y-2 text-sm text-[#35473c] leading-relaxed">
+                  <ul className="space-y-2 text-sm text-[var(--green-900)] leading-relaxed">
                     <li>• Electricity usage consistently outweighs structural tank and media materials in lifecycle assessments.</li>
                     <li>• Mild climates (USDA hardiness zones 7–13) correlate significantly with commercial profitability.</li>
                   </ul>
                 </div>
 
-                <div className="border-t border-[#13231a]/10 pt-4">
-                  <p className="text-[11px] font-mono text-[#466151] leading-relaxed">
+                <div className="border-t border-[var(--accent-gold)]/30 pt-4">
+                  <p className="text-[11px] font-mono text-[var(--green-700)] leading-relaxed">
                     Hydrova AI: Shifts heavy aeration, pumping, and climate loads toward off-peak windows without risking stock health.
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Research References
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -756,13 +757,13 @@ export function ResearchInsightsSection({
 
         {/* 5. AI IN CLOSED-LOOP FARM MANAGEMENT */}
         {activeTab === 'ai-loop' && (
-          <div className="squircle-card border border-[#13231a]/12 bg-[#fcfbf7] p-6 sm:p-10">
+          <div className="squircle-card border border-[var(--ink)]/14 bg-[var(--cream)] p-6 sm:p-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7">
-                <h3 className="font-serif text-2xl sm:text-3xl text-[#13231a]">
+                <h3 className="font-serif text-2xl sm:text-3xl text-[var(--ink)]">
                   AI in closed-loop farm management
                 </h3>
-                <p className="mt-2.5 text-sm text-[#35473c] leading-relaxed">
+                <p className="mt-2.5 text-sm text-[var(--green-900)] leading-relaxed">
                   Effective agricultural autonomy links continuous sensing, state prediction,
                   bounded decision-making, physical actuation, and biological outcome feedback.
                   Select any stage in the closed loop to inspect its role.
@@ -778,13 +779,13 @@ export function ResearchInsightsSection({
                         onClick={() => setActiveAiNodeId(node.id)}
                         className={`text-left squircle-inner p-3.5 border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#0d2017] text-[#f7f5ef] border-[#0d2017]'
-                            : 'bg-[#f7f5ef] text-[#13231a] border-[#13231a]/12 hover:bg-[#efeae0]'
+                            ? 'bg-[var(--green-900)] text-[var(--cream)] border-[var(--accent-gold)]'
+                            : 'bg-[var(--cream)] text-[var(--ink)] border-[var(--ink)]/14 hover:border-[var(--green-700)]/45'
                         }`}
                       >
                         <span
                           className={`font-mono text-[11px] tabular-nums ${
-                            active ? 'text-[#a5bcae]' : 'text-[#466151]'
+                            active ? 'text-[var(--accent-gold)]' : 'text-[var(--green-700)]'
                           }`}
                         >
                           {node.step}
@@ -795,19 +796,19 @@ export function ResearchInsightsSection({
                   })}
                 </div>
 
-                <div className="mt-5 squircle-inner border border-[#13231a]/10 bg-[#f7f5ef] p-6">
+                <div className="mt-5 squircle-inner border border-[var(--ink)]/14 bg-[var(--cream)] p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-serif text-xl text-[#13231a]">
+                    <p className="font-serif text-xl text-[var(--ink)]">
                       {currentAiNode.step}. {currentAiNode.title}
                     </p>
-                    <span className="font-mono text-xs text-[#234e37] tabular-nums">
+                    <span className="font-mono text-xs text-[var(--green-700)] tabular-nums">
                       {currentAiNode.latency}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm font-medium text-[#13231a]">
+                  <p className="mt-2 text-sm font-medium text-[var(--ink)]">
                     {currentAiNode.summary}
                   </p>
-                  <p className="mt-2 text-sm text-[#35473c] leading-relaxed">
+                  <p className="mt-2 text-sm text-[var(--green-900)] leading-relaxed">
                     {currentAiNode.detail}
                   </p>
                 </div>
@@ -815,24 +816,24 @@ export function ResearchInsightsSection({
 
               <div className="lg:col-span-5 space-y-6">
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Key Takeaways
                   </p>
-                  <ul className="space-y-2 text-sm text-[#35473c] leading-relaxed">
+                  <ul className="space-y-2 text-sm text-[var(--green-900)] leading-relaxed">
                     <li>• Biological systems exhibit multi-hour lag; predictive control anticipates oxygen demand before deficits occur.</li>
                     <li>• Computer vision complements submerged chemical sensors that are vulnerable to biofilm fouling.</li>
                     <li>• Hard-coded physical interlocks guarantee life-support stability independent of cloud connectivity.</li>
                   </ul>
                 </div>
 
-                <div className="border-t border-[#13231a]/10 pt-4">
-                  <p className="text-[11px] font-mono text-[#466151] leading-relaxed">
+                <div className="border-t border-[var(--accent-gold)]/30 pt-4">
+                  <p className="text-[11px] font-mono text-[var(--green-700)] leading-relaxed">
                     Hydrova AI: Closes the loop from sensor drift detection to bounded actuation while keeping deterministic failsafes active.
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#466151] mb-2.5">
+                  <p className="text-xs font-mono uppercase tracking-[0.14em] text-[var(--green-700)] mb-2.5">
                     Research References
                   </p>
                   <div className="flex flex-wrap gap-2">
