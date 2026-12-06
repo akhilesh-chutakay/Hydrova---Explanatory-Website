@@ -49,8 +49,8 @@ export const HERO_SCROLL_STAGES: ScrollStageNarrative[] = [
     description:
       'Pumps speed up when plants drink more and chill at night—saving electricity with zero dead zones.',
     aiHelp: 'AI: Tunes pump power live so you never over-pump.',
-    cameraPosition: [4.8, 5.8, 12.2],
-    cameraTarget: [-1.7, 1.05, -0.15],
+    cameraPosition: [3.92, 5.05, 13.0],
+    cameraTarget: [-2.58, 0.3, 0.65],
     emphasizedLayers: ['water', 'nutrients', 'sensors'],
   },
   {
@@ -60,8 +60,8 @@ export const HERO_SCROLL_STAGES: ScrollStageNarrative[] = [
     description:
       'No manual scoops or messy charts. Hydrova feeds the exact mix your system needs, every hour.',
     aiHelp: 'AI: Reads live uptake and oxygen before dosing.',
-    cameraPosition: [-6.4, 3.8, 8.4],
-    cameraTarget: [-4.4, 1.1, 0.45],
+    cameraPosition: [-7.28, 3.05, 9.2],
+    cameraTarget: [-5.28, 0.35, 1.25],
     emphasizedLayers: ['fish', 'water', 'sensors'],
   },
   {
@@ -71,8 +71,8 @@ export const HERO_SCROLL_STAGES: ScrollStageNarrative[] = [
     description:
       'Overhead cameras watch every tray and tell you the exact day each zone is ready to harvest.',
     aiHelp: 'AI: Catches early leaf stress & calls your harvest window.',
-    cameraPosition: [7.2, 4.0, 7.9],
-    cameraTarget: [1.55, 1.45, 0.25],
+    cameraPosition: [6.32, 3.25, 8.7],
+    cameraTarget: [0.67, 0.7, 1.05],
     emphasizedLayers: ['plants', 'sensors', 'ai'],
   },
   {
@@ -82,8 +82,8 @@ export const HERO_SCROLL_STAGES: ScrollStageNarrative[] = [
     description:
       'pH and nutrients stay locked right in the sweet spot so crops absorb faster without hand testing.',
     aiHelp: 'AI: Micro-adjusts pH & minerals smoothly with zero spikes.',
-    cameraPosition: [6.6, 2.3, 7.5],
-    cameraTarget: [1.55, 1.1, 0.25],
+    cameraPosition: [5.72, 1.55, 8.3],
+    cameraTarget: [0.67, 0.35, 1.05],
     emphasizedLayers: ['roots', 'plants', 'nutrients'],
   },
   {
@@ -93,8 +93,8 @@ export const HERO_SCROLL_STAGES: ScrollStageNarrative[] = [
     description:
       'Spots weird ammonia or oxygen dips hours ahead so your crop never stalls out overnight.',
     aiHelp: 'AI: Predicts chemistry drift hours ahead of a crash.',
-    cameraPosition: [1.0, 3.5, 7.1],
-    cameraTarget: [-1.0, 1.2, -0.95],
+    cameraPosition: [0.12, 2.75, 7.9],
+    cameraTarget: [-1.88, 0.45, -0.15],
     emphasizedLayers: ['nutrients', 'water', 'sensors'],
   },
   {
@@ -104,8 +104,8 @@ export const HERO_SCROLL_STAGES: ScrollStageNarrative[] = [
     description:
       'Runs right on-site with hardware backups that double-check sensors and protect life support offline.',
     aiHelp: 'AI: Catches glitchy probes & runs safe backups locally.',
-    cameraPosition: [1.8, 6.7, 12.4],
-    cameraTarget: [-1.5, 1.35, 0.0],
+    cameraPosition: [0.92, 5.95, 13.2],
+    cameraTarget: [-2.38, 0.6, 0.8],
     emphasizedLayers: ['ai', 'sensors', 'water', 'fish', 'plants'],
   },
 ];
@@ -310,7 +310,7 @@ export function HeroAquaponicsScene({
     ecosystemRoot.add(floorGroup);
 
     const floorMesh = new THREE.Mesh(
-      new THREE.CircleGeometry(18, 64),
+      new THREE.CircleGeometry(7.8, 64),
       new THREE.MeshStandardMaterial({
         color: cInk,
         roughness: 0.92,
@@ -923,6 +923,7 @@ export function HeroAquaponicsScene({
     ];
 
     const BASE_FARM_SCALE = 1.28;
+    ecosystemRoot.position.set(-0.88, -0.75, 0.8);
     ecosystemRoot.scale.setScalar(BASE_FARM_SCALE);
 
     const proxyMeshes: THREE.Mesh[] = [];

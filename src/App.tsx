@@ -650,10 +650,22 @@ export default function App() {
                   aria-hidden="true"
                 />
 
-                {/* Top-Left Enlarged Copy Aligned Flush with Unified max-w-7xl Grid */}
-                <div className="pointer-events-none absolute top-24 inset-x-0 z-10">
+                {/* Top-Left Enlarged Copy Aligned Below Margin with Minimal Feathered Blur */}
+                <div className="pointer-events-none absolute top-[136px] inset-x-0 z-10">
                   <div className="max-w-7xl mx-auto px-6 sm:px-10">
-                    <div className="w-[min(470px,86vw)]">
+                    <div className="relative w-[min(470px,86vw)]">
+                      <div
+                        className="pointer-events-none absolute -inset-x-10 -inset-y-7 -z-10"
+                        aria-hidden="true"
+                        style={{
+                          backdropFilter: 'blur(6px)',
+                          WebkitBackdropFilter: 'blur(6px)',
+                          maskImage:
+                            'radial-gradient(ellipse 74% 68% at 44% 50%, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.42) 62%, transparent 96%)',
+                          WebkitMaskImage:
+                            'radial-gradient(ellipse 74% 68% at 44% 50%, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.42) 62%, transparent 96%)',
+                        }}
+                      />
                       <p className="text-xs font-mono uppercase tracking-[0.16em] text-[var(--accent-gold)]">
                         {currentStageText.kicker}
                       </p>
