@@ -700,8 +700,14 @@ export default function App() {
                   <div className="max-w-7xl mx-auto px-6 sm:px-10">
                     <div className="pl-14 h-9 flex items-center justify-between gap-4 text-[11px] font-mono text-[var(--cream)]/80">
                       <span>{copy.heroLinks.scrollPrompt}</span>
-                      <span className="tabular-nums">
-                        0{heroStageIndex + 1} / 0{HERO_SCROLL_STAGES.length}
+                      <span className="relative inline-flex items-center overflow-hidden squircle-btn liquid-glass-dark px-3 py-1.5 text-[var(--cream)] tabular-nums">
+                        <span
+                          className="pointer-events-none absolute -inset-2 nav-water-refraction opacity-60"
+                          aria-hidden="true"
+                        />
+                        <span className="relative">
+                          0{heroStageIndex + 1} / 0{HERO_SCROLL_STAGES.length}
+                        </span>
                       </span>
                     </div>
                   </div>

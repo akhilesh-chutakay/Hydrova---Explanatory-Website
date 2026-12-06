@@ -165,13 +165,13 @@ export function WaterCutawayScene() {
       side: THREE.DoubleSide,
     });
     const waterCutMat = new THREE.MeshPhysicalMaterial({
-      color: '#00A8FF',
-      emissive: '#007AEB',
-      emissiveIntensity: 0.56,
-      roughness: 0.08,
-      clearcoat: 0.9,
+      color: '#006EFF',
+      emissive: '#004DFF',
+      emissiveIntensity: 0.78,
+      roughness: 0.14,
+      clearcoat: 0.42,
       transparent: true,
-      opacity: 0.6,
+      opacity: 0.76,
       depthWrite: false,
     });
 
@@ -274,11 +274,11 @@ export function WaterCutawayScene() {
     const flowTube = new THREE.Mesh(
       new THREE.TubeGeometry(flowCurve, 72, 0.04, 10, true),
       new THREE.MeshStandardMaterial({
-        color: '#00B8FF',
-        emissive: '#007FE8',
-        emissiveIntensity: 0.52,
+        color: '#007BFF',
+        emissive: '#0055FF',
+        emissiveIntensity: 0.68,
         transparent: true,
-        opacity: 0.68,
+        opacity: 0.84,
         roughness: 0.18,
       })
     );
@@ -289,8 +289,8 @@ export function WaterCutawayScene() {
       new THREE.SphereGeometry(0.055, 10, 10),
       new THREE.MeshStandardMaterial({
         color: cCream,
-        emissive: '#00D4FF',
-        emissiveIntensity: 0.92,
+        emissive: '#008EFF',
+        emissiveIntensity: 0.96,
       }),
       packetCount
     );

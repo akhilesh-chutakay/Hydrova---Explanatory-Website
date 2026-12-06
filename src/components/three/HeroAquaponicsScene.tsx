@@ -266,11 +266,11 @@ export function HeroAquaponicsScene({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#1EC8FF', 1.38);
+    const rimLight = new THREE.DirectionalLight('#008CFF', 1.5);
     rimLight.position.set(-8, 6, -7);
     scene.add(rimLight);
 
-    const aquaFillLight = new THREE.PointLight('#00C2FF', 4.1, 14.5, 1.35);
+    const aquaFillLight = new THREE.PointLight('#0077FF', 4.6, 14.5, 1.35);
     aquaFillLight.position.set(-1.2, 2.3, 1.6);
     scene.add(aquaFillLight);
 
@@ -382,16 +382,16 @@ export function HeroAquaponicsScene({
       depthWrite: false,
     });
     const waterVolumeMat = new THREE.MeshPhysicalMaterial({
-      color: '#00A8FF',
-      emissive: '#007BEB',
-      emissiveIntensity: 0.68,
-      metalness: 0.04,
-      roughness: 0.06,
+      color: '#006EFF',
+      emissive: '#004DFF',
+      emissiveIntensity: 0.86,
+      metalness: 0.0,
+      roughness: 0.14,
       ior: 1.333,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.06,
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.16,
       transparent: true,
-      opacity: 0.56,
+      opacity: 0.74,
       depthWrite: false,
     });
 
@@ -584,13 +584,13 @@ export function HeroAquaponicsScene({
     ]);
 
     const pipeMat = new THREE.MeshStandardMaterial({
-      color: '#00B6FF',
-      emissive: '#007AE6',
-      emissiveIntensity: 0.52,
+      color: '#007BFF',
+      emissive: '#0055FF',
+      emissiveIntensity: 0.68,
       roughness: 0.22,
-      metalness: 0.32,
+      metalness: 0.24,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.9,
     });
 
     [pipeCurve1, pipeCurve2, pipeCurve3, pipeCurveReturn].forEach((curve) => {
@@ -770,8 +770,8 @@ export function HeroAquaponicsScene({
     const tracerGeo = new THREE.SphereGeometry(0.048, 10, 10);
     const tracerMat = new THREE.MeshStandardMaterial({
       color: cCream,
-      emissive: '#00C8FF',
-      emissiveIntensity: 0.92,
+      emissive: '#0088FF',
+      emissiveIntensity: 0.96,
       roughness: 0.18,
     });
     const nutrientTracers = new THREE.InstancedMesh(tracerGeo, tracerMat, tracerCount);
@@ -779,9 +779,9 @@ export function HeroAquaponicsScene({
 
     for (let i = 0; i < tracerCount; i++) {
       const stage = i % 4;
-      if (stage === 0) _color.set('#14D4FF');
+      if (stage === 0) _color.set('#007FFF');
       else if (stage === 1) _color.set(cGold);
-      else if (stage === 2) _color.set('#00A6FF');
+      else if (stage === 2) _color.set('#00A2FF');
       else _color.set(cCream);
       nutrientTracers.setColorAt(i, _color);
     }
