@@ -321,7 +321,7 @@ export function LanguageVibeDock({
           {/* Discoverability liquid-glass popup hint right above the translate button */}
           {!open && !hintDismissed && (
             <div
-              className={`popup-animate absolute bottom-12 left-0 w-max max-w-[235px] squircle-popup-btn overflow-hidden px-3 py-2 flex items-start gap-2 ${triggerGlassClass}`}
+              className={`popup-animate absolute bottom-12 left-0 w-max max-w-[265px] squircle-popup-btn overflow-hidden px-3 py-2 flex items-start gap-2 ${triggerGlassClass}`}
             >
               <button
                 type="button"
@@ -331,7 +331,15 @@ export function LanguageVibeDock({
                 }}
                 className="text-left text-[11px] leading-snug font-medium cursor-pointer"
               >
-                Change website slang to{' '}
+                Click here to change website slang (
+                <span
+                  className={`font-semibold ${
+                    isLightSurface ? 'text-[var(--green-600)]' : 'text-[var(--accent-gold)]'
+                  }`}
+                >
+                  Gen Alpha
+                </span>
+                ,{' '}
                 <span
                   className={`font-semibold ${
                     isLightSurface ? 'text-[var(--green-600)]' : 'text-[var(--accent-gold)]'
@@ -347,7 +355,7 @@ export function LanguageVibeDock({
                 >
                   Millennial
                 </span>
-                , and to change language here
+                ), and to change language
               </button>
               <button
                 type="button"

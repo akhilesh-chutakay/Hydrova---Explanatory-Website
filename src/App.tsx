@@ -17,6 +17,10 @@ import {
 } from './components/HorizontalShowcaseTrack';
 import { LanguageVibeDock } from './components/LanguageVibeDock';
 import { DeployAiWaterButton } from './components/DeployAiWaterButton';
+import {
+  HydrovaBrandButton,
+  HydrovaTabAquascape,
+} from './components/HydrovaBrandButton';
 import { smoothScrollToY } from './utils/smoothScroll';
 import { HowToPage } from './components/HowToPage';
 import { ResearchAreasSection } from './components/ResearchAreasSection';
@@ -537,16 +541,16 @@ export default function App() {
               }}
             />
 
-            <button
+            <HydrovaTabAquascape
+              headerRef={headerPillRef}
+              isOverDarkBg={navItemDark.brand}
+            />
+
+            <HydrovaBrandButton
               ref={brandRef}
-              type="button"
+              isOverDarkBg={navItemDark.brand}
               onClick={() => navigateTo('home', 'top')}
-              className={`relative font-serif text-xl tracking-tight whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer ${
-                navItemDark.brand ? 'text-[var(--cream)]' : 'text-[var(--ink)]'
-              }`}
-            >
-              Hydrova
-            </button>
+            />
 
             <nav
               className="relative flex items-center gap-5 sm:gap-8 text-xs sm:text-sm font-medium overflow-x-auto py-1 -my-1 px-1"
