@@ -187,18 +187,22 @@ export function HorizontalShowcaseTrack({
         return;
       }
 
-      // 2) Natural vertical transition between Pricing (Panel 4) and Footer
+      // 2) Natural vertical transition between Pricing (Panel 4) and the next section (#traditional-vs-aquaponics or Footer)
+      const nextSibling = el.nextElementSibling as HTMLElement | null;
       const docMaxY = Math.max(0, document.documentElement.scrollHeight - stickyHeight);
-      if (y > trackExitY + 8 && y < docMaxY - 8 && docMaxY > trackExitY + 24) {
-        const exitFraction = (y - trackExitY) / (docMaxY - trackExitY);
+      const nextStopY = nextSibling
+        ? Math.min(docMaxY, Math.max(trackExitY, Math.round(nextSibling.getBoundingClientRect().top + y)))
+        : docMaxY;
+      if (y > trackExitY + 8 && y < nextStopY - 8 && nextStopY > trackExitY + 24) {
+        const exitFraction = (y - trackExitY) / (nextStopY - trackExitY);
         const targetY =
           scrollDirRef.current > 0
             ? exitFraction >= 0.65
-              ? docMaxY
+              ? nextStopY
               : trackExitY
             : exitFraction <= 0.35
               ? trackExitY
-              : docMaxY;
+              : nextStopY;
 
         runSnapScroll(targetY, 'out', 540);
       }
@@ -235,8 +239,12 @@ export function HorizontalShowcaseTrack({
         } else {
           const trackTop = rect.top + y;
           const trackExitY = trackTop + maxScroll;
+          const nextSibling = el.nextElementSibling as HTMLElement | null;
           const docMaxY = Math.max(0, document.documentElement.scrollHeight - stickyHeight);
-          if (y > trackExitY + 8 && y < docMaxY - 8) {
+          const nextStopY = nextSibling
+            ? Math.min(docMaxY, Math.max(trackExitY, Math.round(nextSibling.getBoundingClientRect().top + y)))
+            : docMaxY;
+          if (y > trackExitY + 8 && y < nextStopY - 8) {
             scheduleSettleSnap(105);
           }
         }

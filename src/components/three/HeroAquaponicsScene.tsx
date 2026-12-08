@@ -157,6 +157,7 @@ export function HeroAquaponicsScene({
     typeof performance !== 'undefined' ? performance.now() : 0
   );
   const prevScrollProgressRef = useRef<number | undefined>(scrollProgress);
+  const suppressCameraSyncUntilRef = useRef<number>(0);
 
   useEffect(() => {
     const wasAuto = autoPlayActiveRef.current;
@@ -177,16 +178,25 @@ export function HeroAquaponicsScene({
   });
 
   useEffect(() => {
+    const now = typeof performance !== 'undefined' ? performance.now() : 0;
+    const prevVal = prevScrollProgressRef.current;
     const scrollChanged =
       typeof scrollProgress === 'number' &&
-      (prevScrollProgressRef.current === undefined ||
-        Math.abs(scrollProgress - prevScrollProgressRef.current) > 0.0004);
+      (prevVal === undefined || Math.abs(scrollProgress - prevVal) > 0.0012);
     prevScrollProgressRef.current = scrollProgress;
+
+    if (now < suppressCameraSyncUntilRef.current && !scrollChanged) {
+      return;
+    }
+
     if (scrollChanged) {
-      lastActivityRef.current = performance.now();
+      lastActivityRef.current = now;
     }
 
     if (typeof scrollProgress === 'number') {
+      if (now < suppressCameraSyncUntilRef.current) {
+        return;
+      }
       const clamped = Math.max(0, Math.min(1, scrollProgress));
       const scaled = clamped * (HERO_SCROLL_STAGES.length - 1);
       const lowerIdx = Math.min(HERO_SCROLL_STAGES.length - 1, Math.floor(scaled));
@@ -213,7 +223,7 @@ export function HeroAquaponicsScene({
       return;
     }
 
-    lastActivityRef.current = performance.now();
+    lastActivityRef.current = now;
     const stage = HERO_SCROLL_STAGES[stageIndex] ?? HERO_SCROLL_STAGES[0];
     cameraTransitionRef.current = {
       active: true,
@@ -310,6 +320,7 @@ export function HeroAquaponicsScene({
 
     const onControlStart = () => {
       cameraTransitionRef.current.active = false;
+      suppressCameraSyncUntilRef.current = performance.now() + 350;
       markUserActivity();
       onManualInteractRef.current?.();
     };

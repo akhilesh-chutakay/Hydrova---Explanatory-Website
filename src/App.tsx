@@ -39,6 +39,8 @@ import {
   type AppPageKey,
   type HomeAnchorKey,
 } from './components/PageFooter';
+import { TraditionalVsAquaponicsSection } from './components/TraditionalVsAquaponicsSection';
+import { CropPairResearchPage } from './components/CropPairResearchPage';
 
 const HASH_TO_PAGE: Record<string, AppPageKey> = {
   '': 'home',
@@ -48,6 +50,8 @@ const HASH_TO_PAGE: Record<string, AppPageKey> = {
   '#/publications': 'publications',
   '#/data-insights': 'data-insights',
   '#/rd': 'rd',
+  '#/traditional-vs-aquaponics': 'traditional-vs-aquaponics',
+  '#/crop-pair-research': 'crop-research',
 };
 
 const PAGE_TO_HASH: Record<AppPageKey, string> = {
@@ -56,6 +60,8 @@ const PAGE_TO_HASH: Record<AppPageKey, string> = {
   publications: '#/publications',
   'data-insights': '#/data-insights',
   rd: '#/rd',
+  'traditional-vs-aquaponics': '#/traditional-vs-aquaponics',
+  'crop-research': '#/crop-pair-research',
 };
 
 type NavItemKey = 'brand' | 'overview' | 'automation' | 'pricing' | 'howto' | 'cta';
@@ -135,9 +141,12 @@ export default function App() {
     !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches &&
     window.scrollY <= 12;
   const initialRunDoneRef = useRef(!initialRunEligible);
-  const [autoRunProgress, setAutoRunProgress] = useState<number | null>(
-    initialRunEligible ? 0 : null
+  const [autoRunState, setAutoRunState] = useState<{ progress: number; stage: number } | null>(
+    initialRunEligible ? { progress: 0, stage: 0 } : null
   );
+  const autoRunStateRef = useRef<{ progress: number; stage: number } | null>(autoRunState);
+  autoRunStateRef.current = autoRunState;
+
   const [activeHorizontalPanel, setActiveHorizontalPanel] = useState(0);
   const [horizScrollZone, setHorizScrollZone] = useState<'before' | 'inside' | 'past'>('before');
   const [isOverLightSurface, setIsOverLightSurface] = useState(false);
@@ -148,12 +157,39 @@ export default function App() {
   const horizontalTrackRef = useRef<HTMLElement | null>(null);
   const pendingAnchorRef = useRef<HomeAnchorKey | null>(null);
   const snappingRef = useRef(false);
+  const bypassHeroGuardRef = useRef(false);
+  const highestHeroStageRef = useRef(0);
+  const heroStageReachedAtRef = useRef(
+    typeof performance !== 'undefined' ? performance.now() : 0
+  );
 
-  const stopInitialHeroRun = useCallback(() => {
+  const stopInitialHeroRun = useCallback((syncScrollToAuto = false) => {
     if (!initialRunDoneRef.current) {
       initialRunDoneRef.current = true;
     }
-    setAutoRunProgress((prev) => (prev === null ? prev : null));
+    const activeAuto = autoRunStateRef.current;
+    if (!activeAuto) return;
+
+    autoRunStateRef.current = null;
+    setAutoRunState(null);
+
+    if (syncScrollToAuto) {
+      const trackEl = heroTrackRef.current;
+      if (trackEl) {
+        const maxScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+        const totalStagesMinusOne = Math.max(1, HERO_SCROLL_STAGES.length - 1);
+        const minProgressForStage = Math.max(
+          activeAuto.progress,
+          (activeAuto.stage - 0.45) / totalStagesMinusOne
+        );
+        const snappedProgress = Math.max(0, Math.min(1, minProgressForStage));
+        const targetY = Math.round(snappedProgress * maxScroll);
+        highestHeroStageRef.current = Math.max(highestHeroStageRef.current, activeAuto.stage);
+        heroStageReachedAtRef.current = performance.now();
+        setHeroStageProgress(snappedProgress);
+        window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
+      }
+    }
   }, []);
 
   const headerPillRef = useRef<HTMLDivElement | null>(null);
@@ -176,17 +212,22 @@ export default function App() {
 
   const scrollToHomeAnchor = useCallback((anchor: HomeAnchorKey) => {
     snappingRef.current = true;
+    bypassHeroGuardRef.current = true;
     const clearSnap = () => {
       snappingRef.current = false;
+      bypassHeroGuardRef.current = false;
     };
 
     if (anchor === 'top') {
       smoothScrollToY(0, 760, clearSnap);
       return;
     }
+    highestHeroStageRef.current = HERO_SCROLL_STAGES.length - 1;
+    heroStageReachedAtRef.current = performance.now();
+
     const el = horizontalTrackRef.current;
     if (!el) {
-      snappingRef.current = false;
+      clearSnap();
       return;
     }
 
@@ -202,7 +243,7 @@ export default function App() {
 
   const navigateTo = useCallback(
     (page: AppPageKey, homeAnchor?: HomeAnchorKey) => {
-      stopInitialHeroRun();
+      stopInitialHeroRun(false);
       const targetHash = PAGE_TO_HASH[page];
       if (window.location.hash !== targetHash) {
         window.history.pushState(null, '', targetHash);
@@ -220,6 +261,7 @@ export default function App() {
 
       setActivePage(page);
       if (page === 'home') {
+        highestHeroStageRef.current = 0;
         setHeroStageProgress(0);
       }
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -357,9 +399,35 @@ export default function App() {
       if (trackEl) {
         const stickyHeight = Math.max(1, window.innerHeight);
         const maxScroll = Math.max(1, trackEl.offsetHeight - stickyHeight);
+        const totalStagesMinusOne = Math.max(1, HERO_SCROLL_STAGES.length - 1);
+
+        // Enforce 7-stage completion before escaping past Hero into What it runs
+        if (
+          !bypassHeroGuardRef.current &&
+          !snappingRef.current &&
+          autoRunStateRef.current === null
+        ) {
+          const y = window.scrollY;
+          if (highestHeroStageRef.current < totalStagesMinusOne && y > maxScroll) {
+            highestHeroStageRef.current = totalStagesMinusOne;
+            heroStageReachedAtRef.current = performance.now();
+            setHeroStageProgress(1);
+            window.scrollTo({ top: maxScroll, behavior: 'instant' as ScrollBehavior });
+            return;
+          }
+        }
+
         const rect = trackEl.getBoundingClientRect();
         const scrolledIntoTrack = Math.max(0, -rect.top);
         const nextProgress = Math.max(0, Math.min(1, scrolledIntoTrack / maxScroll));
+        const reachedStage = Math.min(
+          totalStagesMinusOne,
+          Math.floor(nextProgress * totalStagesMinusOne + 0.35)
+        );
+        if (reachedStage > highestHeroStageRef.current) {
+          highestHeroStageRef.current = reachedStage;
+          heroStageReachedAtRef.current = performance.now();
+        }
         setHeroStageProgress(nextProgress);
       }
 
@@ -440,11 +508,13 @@ export default function App() {
               : horizTopY;
 
         snappingRef.current = true;
+        bypassHeroGuardRef.current = true;
         smoothScrollToY(
           targetY,
           540,
           () => {
             snappingRef.current = false;
+            bypassHeroGuardRef.current = false;
           },
           'out'
         );
@@ -509,20 +579,20 @@ export default function App() {
     };
   }, [activePage, collabOpen, activePublication]);
 
-  const isAutoRunActive = activePage === 'home' && autoRunProgress !== null;
+  const isAutoRunActive = activePage === 'home' && autoRunState !== null;
 
-  // Initial 1-run 3D explainer auto-showcase switching smoothly every 4s, then returning to manual + 3.5s inactivity behavior
+  // Initial 1-run 3D explainer auto-showcase switching cleanly every 4s, then resting for manual input + 3.5s inactivity idle motion
   useEffect(() => {
     if (!isAutoRunActive) return;
     if (collabOpen || activePublication) {
-      stopInitialHeroRun();
+      stopInitialHeroRun(false);
       return;
     }
 
     const totalStages = HERO_SCROLL_STAGES.length;
+    const totalStagesMinusOne = Math.max(1, totalStages - 1);
     const stagePeriodMs = 4000;
-    const glideMs = 1250;
-    const dwellMs = stagePeriodMs - glideMs;
+    const glideMs = 1150;
     const totalDurationMs = totalStages * stagePeriodMs;
     const easeInOutCubic = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -531,25 +601,38 @@ export default function App() {
     let rafId = 0;
 
     const tickAuto = (now: number) => {
+      if (autoRunStateRef.current === null) return;
       const elapsed = now - startTime;
       if (elapsed >= totalDurationMs) {
         initialRunDoneRef.current = true;
-        setAutoRunProgress(null);
+        autoRunStateRef.current = null;
+        setAutoRunState(null);
         return;
       }
 
       const stageIdx = Math.min(totalStages - 1, Math.floor(elapsed / stagePeriodMs));
       const inStageMs = elapsed - stageIdx * stagePeriodMs;
-      const fromNorm = stageIdx / Math.max(1, totalStages - 1);
-      const toNorm =
-        stageIdx < totalStages - 1 ? (stageIdx + 1) / Math.max(1, totalStages - 1) : 0;
 
-      const nextProgress =
-        inStageMs <= dwellMs
-          ? fromNorm
-          : fromNorm + (toNorm - fromNorm) * easeInOutCubic((inStageMs - dwellMs) / glideMs);
+      let nextProgress = 0;
+      if (stageIdx > 0) {
+        const fromNorm = (stageIdx - 1) / totalStagesMinusOne;
+        const toNorm = stageIdx / totalStagesMinusOne;
+        nextProgress =
+          inStageMs < glideMs
+            ? fromNorm + (toNorm - fromNorm) * easeInOutCubic(inStageMs / glideMs)
+            : toNorm;
+      }
 
-      setAutoRunProgress(nextProgress);
+      const prev = autoRunStateRef.current;
+      if (
+        !prev ||
+        prev.stage !== stageIdx ||
+        Math.abs(prev.progress - nextProgress) > 0.0004
+      ) {
+        const nextState = { progress: nextProgress, stage: stageIdx };
+        autoRunStateRef.current = nextState;
+        setAutoRunState(nextState);
+      }
       rafId = window.requestAnimationFrame(tickAuto);
     };
 
@@ -557,42 +640,133 @@ export default function App() {
     return () => window.cancelAnimationFrame(rafId);
   }, [isAutoRunActive, collabOpen, activePublication, stopInitialHeroRun]);
 
-  // Any manual wheel/scroll action immediately stops the initial auto-run and hands control to the user
+  // Unified non-passive wheel, touch, scroll & key guard:
+  // 1) Any manual input during the 4s auto-scroller immediately ends auto-run and hands off smoothly at the live stage
+  // 2) Prevents fast wheel/trackpad momentum from skipping past the 7 hero stages before all 7 stages are finished
   useEffect(() => {
-    if (autoRunProgress === null) return;
+    if (activePage !== 'home') return;
 
-    const onWheelManual = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) > 1 || Math.abs(e.deltaX) > 1) {
-        stopInitialHeroRun();
+    let lastWheelAt = 0;
+    let lastWheelDir: 1 | -1 = 1;
+    let gestureMaxStage = 1;
+
+    const onWheelHeroGuard = (e: WheelEvent) => {
+      if (collabOpen || activePublication) return;
+      if (Math.abs(e.deltaY) <= 0.5 && Math.abs(e.deltaX) <= 0.5) return;
+
+      // Immediately hand control to manual scroll right at the current auto-run stage
+      if (autoRunStateRef.current !== null) {
+        e.preventDefault();
+        stopInitialHeroRun(true);
+        lastWheelAt = performance.now();
+        lastWheelDir = e.deltaY >= 0 ? 1 : -1;
+        return;
+      }
+
+      if (bypassHeroGuardRef.current || snappingRef.current) return;
+      if (Math.abs(e.deltaY) <= 0.5) return;
+
+      const trackEl = heroTrackRef.current;
+      if (!trackEl) return;
+      const heroEndY = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+      const totalStagesMinusOne = Math.max(1, HERO_SCROLL_STAGES.length - 1);
+      const y = window.scrollY;
+
+      // Only guard while scrolling downward inside the Hero 3D explainer
+      if (e.deltaY > 0 && y <= heroEndY + 8) {
+        const now = performance.now();
+        const curStage = Math.min(
+          totalStagesMinusOne,
+          Math.max(0, Math.round((y / heroEndY) * totalStagesMinusOne))
+        );
+
+        const isNewGesture = now - lastWheelAt > 180 || lastWheelDir !== 1;
+        const settledEnoughOnStage = now - heroStageReachedAtRef.current >= 420;
+
+        if (isNewGesture) {
+          gestureMaxStage = Math.min(totalStagesMinusOne, curStage + 1);
+        } else if (settledEnoughOnStage && curStage >= gestureMaxStage) {
+          gestureMaxStage = Math.min(totalStagesMinusOne, curStage + 1);
+        }
+        lastWheelAt = now;
+        lastWheelDir = 1;
+
+        // If Stage 07/07 hasn't settled yet, pause cleanly at heroEndY before allowing exit to Horizontal Showcase
+        const stage7Settled =
+          highestHeroStageRef.current >= totalStagesMinusOne &&
+          curStage >= totalStagesMinusOne &&
+          (isNewGesture || now - heroStageReachedAtRef.current >= 360);
+
+        const maxAllowedY = stage7Settled
+          ? Infinity
+          : Math.round((gestureMaxStage / totalStagesMinusOne) * heroEndY);
+
+        if (Number.isFinite(maxAllowedY) && y + e.deltaY > maxAllowedY) {
+          e.preventDefault();
+          const clampedNext = Math.min(maxAllowedY, Math.max(y, y + Math.min(e.deltaY, 95)));
+          window.scrollTo({ top: clampedNext, behavior: 'instant' as ScrollBehavior });
+        }
+      } else {
+        lastWheelAt = performance.now();
+        lastWheelDir = e.deltaY >= 0 ? 1 : -1;
       }
     };
-    const onScrollManual = () => {
-      if (window.scrollY > 12) {
-        stopInitialHeroRun();
+
+    const onTouchStartHero = () => {
+      if (autoRunStateRef.current !== null) {
+        stopInitialHeroRun(true);
       }
     };
 
-    window.addEventListener('wheel', onWheelManual, { passive: true });
-    window.addEventListener('scroll', onScrollManual, { passive: true });
+    const onScrollDragHero = () => {
+      if (autoRunStateRef.current !== null && window.scrollY > 18) {
+        stopInitialHeroRun(false);
+      }
+    };
+
+    const onKeyScrollHero = (e: KeyboardEvent) => {
+      if (
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'PageDown' ||
+        e.key === 'PageUp' ||
+        e.key === 'Space' ||
+        e.key === ' '
+      ) {
+        if (autoRunStateRef.current !== null) {
+          stopInitialHeroRun(true);
+        }
+      }
+    };
+
+    window.addEventListener('wheel', onWheelHeroGuard, { passive: false });
+    window.addEventListener('touchstart', onTouchStartHero, { passive: true });
+    window.addEventListener('scroll', onScrollDragHero, { passive: true });
+    window.addEventListener('keydown', onKeyScrollHero);
     return () => {
-      window.removeEventListener('wheel', onWheelManual);
-      window.removeEventListener('scroll', onScrollManual);
+      window.removeEventListener('wheel', onWheelHeroGuard);
+      window.removeEventListener('touchstart', onTouchStartHero);
+      window.removeEventListener('scroll', onScrollDragHero);
+      window.removeEventListener('keydown', onKeyScrollHero);
     };
-  }, [autoRunProgress !== null, stopInitialHeroRun]);
+  }, [activePage, collabOpen, activePublication, stopInitialHeroRun]);
 
   const effectiveHeroProgress =
-    activePage === 'home' && autoRunProgress !== null
-      ? autoRunProgress
+    activePage === 'home' && autoRunState !== null
+      ? autoRunState.progress
       : heroStageProgress;
 
-  const heroStageIndex = Math.min(
-    HERO_SCROLL_STAGES.length - 1,
-    Math.round(effectiveHeroProgress * (HERO_SCROLL_STAGES.length - 1))
-  );
+  const heroStageIndex =
+    activePage === 'home' && autoRunState !== null
+      ? autoRunState.stage
+      : Math.min(
+          HERO_SCROLL_STAGES.length - 1,
+          Math.round(heroStageProgress * (HERO_SCROLL_STAGES.length - 1))
+        );
 
   const stepHeroSection = useCallback(
     (delta: -1 | 1) => {
-      stopInitialHeroRun();
+      stopInitialHeroRun(true);
       const trackEl = heroTrackRef.current;
       if (!trackEl) return;
       const maxStageScroll = Math.max(1, trackEl.offsetHeight - window.innerHeight);
@@ -602,8 +776,13 @@ export default function App() {
         scrollToHomeAnchor('automation');
         return;
       }
+      highestHeroStageRef.current = Math.max(highestHeroStageRef.current, nextStage);
+      heroStageReachedAtRef.current = performance.now();
+      bypassHeroGuardRef.current = true;
       const targetTop = (nextStage / (HERO_SCROLL_STAGES.length - 1)) * maxStageScroll;
-      smoothScrollToY(targetTop, 540);
+      smoothScrollToY(targetTop, 540, () => {
+        bypassHeroGuardRef.current = false;
+      });
     },
     [heroStageIndex, scrollToHomeAnchor, stopInitialHeroRun]
   );
@@ -626,7 +805,7 @@ export default function App() {
   }, [activePage, collabOpen, activePublication, stepHeroSection]);
 
   const openInquiryDrawer = (track: CollaborationTrack) => {
-    stopInitialHeroRun();
+    stopInitialHeroRun(false);
     setCollabTrack(track);
     setCollabOpen(true);
   };
@@ -791,7 +970,7 @@ export default function App() {
                   stageIndex={heroStageIndex}
                   scrollProgress={effectiveHeroProgress}
                   autoPlayActive={isAutoRunActive}
-                  onManualInteract={stopInitialHeroRun}
+                  onManualInteract={() => stopInitialHeroRun(true)}
                 />
 
                 {/* Left-Top Gradient Scrim — softened at top so navbar keeps wider 3D field of view */}
@@ -932,18 +1111,27 @@ export default function App() {
                 const heroEndY = trackEl
                   ? Math.max(0, trackEl.offsetHeight - window.innerHeight)
                   : 0;
-                smoothScrollToY(heroEndY, 580);
+                bypassHeroGuardRef.current = true;
+                smoothScrollToY(heroEndY, 580, () => {
+                  bypassHeroGuardRef.current = false;
+                });
               }}
               onStepNextSection={() => {
-                const docMaxY = Math.max(
-                  0,
-                  document.documentElement.scrollHeight - window.innerHeight
-                );
-                smoothScrollToY(docMaxY, 580);
+                const compareEl = document.getElementById('traditional-vs-aquaponics');
+                const targetY = compareEl
+                  ? Math.max(0, Math.round(compareEl.getBoundingClientRect().top + window.scrollY))
+                  : Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                smoothScrollToY(targetY, 580);
               }}
               onRequestDeployment={() =>
                 openInquiryDrawer('Farm AI Deployment & Onboarding')
               }
+            />
+
+            {/* PART 3: TRADITIONAL FARMING VS AQUAPONICS RESEARCH COMPARISON SECTION */}
+            <TraditionalVsAquaponicsSection
+              variant="home-section"
+              onNavigatePage={(page) => navigateTo(page)}
             />
           </main>
           <PageFooter onNavigate={navigateTo} />
@@ -1101,6 +1289,57 @@ export default function App() {
             <ResearchBenchmarksSection
               publicationsById={publicationsById}
               onSelectPublication={setActivePublication}
+            />
+          </main>
+          <PageFooter onNavigate={navigateTo} />
+        </>
+      )}
+
+      {/* RESEARCH PAGE: TRADITIONAL FARMING VS AQUAPONICS */}
+      {activePage === 'traditional-vs-aquaponics' && (
+        <>
+          <main className="flex-1" data-nav-surface="light">
+            <div
+              data-nav-surface="dark"
+              className="bg-[var(--green-900)] text-[var(--cream)] border-b border-[var(--accent-gold)]/25"
+            >
+              <div className="max-w-7xl mx-auto px-6 sm:px-10 pt-[136px] pb-12 sm:pb-14">
+                <button
+                  type="button"
+                  onClick={() => navigateTo('home', 'top')}
+                  className="inline-flex items-center gap-2 text-xs font-mono text-[var(--accent-gold)] hover:text-[var(--cream)] transition-colors mb-6 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Back to main site</span>
+                </button>
+                <p className="text-xs font-mono uppercase tracking-[0.16em] text-[var(--accent-gold)] mb-2">
+                  Hydrova Research Benchmark
+                </p>
+                <h1 className="font-serif text-3xl sm:text-5xl font-normal tracking-tight leading-[1.1]">
+                  Traditional Farming vs Aquaponics
+                </h1>
+              </div>
+            </div>
+            <TraditionalVsAquaponicsSection
+              variant="standalone-page"
+              onNavigatePage={(page) => navigateTo(page)}
+            />
+          </main>
+          <PageFooter onNavigate={navigateTo} />
+        </>
+      )}
+
+      {/* RESEARCH PAGE: CROP PAIR RESEARCH */}
+      {activePage === 'crop-research' && (
+        <>
+          <main className="flex-1" data-nav-surface="light">
+            <CropPairResearchPage
+              onNavigatePage={(page) => navigateTo(page)}
+              onRequestDeployment={(track) =>
+                openInquiryDrawer(
+                  (track as CollaborationTrack) || 'Farm AI Deployment & Onboarding'
+                )
+              }
             />
           </main>
           <PageFooter onNavigate={navigateTo} />

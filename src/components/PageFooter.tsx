@@ -3,7 +3,9 @@ export type AppPageKey =
   | 'how-to'
   | 'rd'
   | 'publications'
-  | 'data-insights';
+  | 'data-insights'
+  | 'traditional-vs-aquaponics'
+  | 'crop-research';
 
 export type HomeAnchorKey = 'top' | 'automation' | 'pricing';
 
@@ -102,6 +104,24 @@ export function PageFooter({ onNavigate }: PageFooterProps) {
                     className="hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
                   >
                     Data &amp; Insights
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('traditional-vs-aquaponics')}
+                    className="hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
+                  >
+                    Traditional vs Aquaponics
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('crop-research')}
+                    className="hover:text-[var(--accent-gold)] transition-colors cursor-pointer"
+                  >
+                    Crop Pair Research
                   </button>
                 </li>
               </ul>
