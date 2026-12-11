@@ -168,7 +168,7 @@ export function HorizontalShowcaseTrack({
       const trackExitY = trackTop + maxScroll;
       const y = window.scrollY;
 
-      // 1) Inside the horizontal showcase track: 65% natural snap between panels
+      // 1) Inside the horizontal showcase track: 30% minimum scroll snap between panels
       if (rect.top <= 0 && rect.bottom >= stickyHeight) {
         const clamped = Math.max(0, Math.min(1, -rect.top / maxScroll));
         const ramp = getRampState(clamped);
@@ -176,10 +176,10 @@ export function HorizontalShowcaseTrack({
 
         const targetIdx =
           scrollDirRef.current > 0
-            ? ramp.localT >= 0.65
+            ? ramp.localT >= 0.30
               ? ramp.pairIndex + 1
               : ramp.pairIndex
-            : ramp.localT <= 0.35
+            : ramp.localT <= 0.70
               ? ramp.pairIndex
               : ramp.pairIndex + 1;
 
@@ -187,7 +187,7 @@ export function HorizontalShowcaseTrack({
         return;
       }
 
-      // 2) Natural vertical transition between Pricing (Panel 4) and the next section (#traditional-vs-aquaponics or Footer)
+      // 2) Natural 30% vertical snap between Pricing (Panel 4) and the next section (#traditional-vs-aquaponics or Footer)
       const nextSibling = el.nextElementSibling as HTMLElement | null;
       const docMaxY = Math.max(0, document.documentElement.scrollHeight - stickyHeight);
       const nextStopY = nextSibling
@@ -197,10 +197,10 @@ export function HorizontalShowcaseTrack({
         const exitFraction = (y - trackExitY) / (nextStopY - trackExitY);
         const targetY =
           scrollDirRef.current > 0
-            ? exitFraction >= 0.65
+            ? exitFraction >= 0.30
               ? nextStopY
               : trackExitY
-            : exitFraction <= 0.35
+            : exitFraction <= 0.70
               ? trackExitY
               : nextStopY;
 

@@ -469,7 +469,7 @@ export default function App() {
     };
   }, [activePage, activeHorizontalPanel, lang, vibe, sampleAdaptiveSurfaces]);
 
-  // Natural 65% snap-to-grid between the 3D Hero Stage 07 and Horizontal Showcase
+  // Natural 30% minimum snap-to-grid across 3D Hero stages (01..07) and Hero Stage 07 -> Horizontal Showcase boundary
   useEffect(() => {
     if (activePage !== 'home') return;
 
@@ -480,7 +480,15 @@ export default function App() {
     let isPointerDown = false;
 
     const tryNaturalBoundarySnap = () => {
-      if (collabOpen || activePublication || snappingRef.current || isPointerDown) return;
+      if (
+        collabOpen ||
+        activePublication ||
+        snappingRef.current ||
+        isPointerDown ||
+        autoRunStateRef.current !== null
+      ) {
+        return;
+      }
       const elapsedSinceWheel = performance.now() - lastWheelAt;
       if (elapsedSinceWheel < 95) {
         if (boundarySettleTimer) window.clearTimeout(boundarySettleTimer);
@@ -495,15 +503,52 @@ export default function App() {
       const heroEndY = Math.max(1, trackEl.offsetHeight - window.innerHeight);
       const horizTopY = horizEl.getBoundingClientRect().top + window.scrollY;
       const y = window.scrollY;
+      const totalStagesMinusOne = Math.max(1, HERO_SCROLL_STAGES.length - 1);
 
+      // 1) Inside 3D Hero explainer stages: snap to nearest next/prev stage once 30% scrolled
+      if (y >= 0 && y <= heroEndY) {
+        const scaled = (y / heroEndY) * totalStagesMinusOne;
+        const lowerStage = Math.floor(scaled);
+        const localT = scaled - lowerStage;
+        if (localT > 0.03 && localT < 0.97) {
+          const targetStage =
+            scrollDir > 0
+              ? localT >= 0.30
+                ? Math.min(totalStagesMinusOne, lowerStage + 1)
+                : lowerStage
+              : localT <= 0.70
+                ? lowerStage
+                : Math.min(totalStagesMinusOne, lowerStage + 1);
+
+          const targetY = Math.round((targetStage / totalStagesMinusOne) * heroEndY);
+          if (Math.abs(targetY - y) > 4) {
+            snappingRef.current = true;
+            bypassHeroGuardRef.current = true;
+            highestHeroStageRef.current = Math.max(highestHeroStageRef.current, targetStage);
+            heroStageReachedAtRef.current = performance.now();
+            smoothScrollToY(
+              targetY,
+              460,
+              () => {
+                snappingRef.current = false;
+                bypassHeroGuardRef.current = false;
+              },
+              'out'
+            );
+            return;
+          }
+        }
+      }
+
+      // 2) Transition between Hero Stage 07 and Horizontal Showcase: 30% minimum scroll snap
       if (y > heroEndY + 8 && y < horizTopY - 8 && horizTopY > heroEndY + 24) {
         const fraction = (y - heroEndY) / (horizTopY - heroEndY);
         const targetY =
           scrollDir > 0
-            ? fraction >= 0.65
+            ? fraction >= 0.30
               ? horizTopY
               : heroEndY
-            : fraction <= 0.35
+            : fraction <= 0.70
               ? heroEndY
               : horizTopY;
 
@@ -532,7 +577,15 @@ export default function App() {
         scrollDir = y > lastY ? 1 : -1;
         lastY = y;
       }
-      if (collabOpen || activePublication || snappingRef.current || isPointerDown) return;
+      if (
+        collabOpen ||
+        activePublication ||
+        snappingRef.current ||
+        isPointerDown ||
+        autoRunStateRef.current !== null
+      ) {
+        return;
+      }
 
       const trackEl = heroTrackRef.current;
       const horizEl = horizontalTrackRef.current;
@@ -540,6 +593,15 @@ export default function App() {
 
       const heroEndY = Math.max(1, trackEl.offsetHeight - window.innerHeight);
       const horizTopY = horizEl.getBoundingClientRect().top + window.scrollY;
+      const totalStagesMinusOne = Math.max(1, HERO_SCROLL_STAGES.length - 1);
+
+      if (y >= 0 && y <= heroEndY) {
+        const localT = ((y / heroEndY) * totalStagesMinusOne) % 1;
+        if (localT > 0.03 && localT < 0.97) {
+          scheduleBoundarySnap(105);
+          return;
+        }
+      }
 
       if (y > heroEndY + 8 && y < horizTopY - 8) {
         scheduleBoundarySnap(105);
