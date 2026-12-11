@@ -35,6 +35,7 @@ export function CollaborationDrawer({
   const [doiOrUrl, setDoiOrUrl] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState<{
     track: CollaborationTrack;
     name: string;
@@ -57,23 +58,91 @@ export function CollaborationDrawer({
 
   if (!open) return null;
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !institution.trim() || !email.trim() || !notes.trim()) {
+    if (isSubmitting) return;
+
+    const trimmedName = name.trim();
+    const trimmedInstitution = institution.trim();
+    const trimmedEmail = email.trim();
+    const trimmedNotes = notes.trim();
+    const trimmedUrl = doiOrUrl.trim();
+
+    if (!trimmedName || !trimmedInstitution || !trimmedEmail || !trimmedNotes) {
       setError('Please complete your name, affiliation, contact email, and research brief.');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (trimmedName.length < 2 || trimmedName.length > 120) {
+      setError('Full name must be between 2 and 120 characters.');
+      return;
+    }
+    if (trimmedInstitution.length < 2 || trimmedInstitution.length > 160) {
+      setError('Affiliation must be between 2 and 160 characters.');
+      return;
+    }
+    if (!/^[^\s@<>()[\]\\,;:\s@"]+@[^\s@<>()[\]\\,;:\s@"]+\.[^\s@<>()[\]\\,;:\s@"]{2,}$/.test(trimmedEmail)) {
       setError('Please enter a valid institutional or work email address.');
       return;
     }
+    if (trimmedUrl) {
+      try {
+        const parsed = new URL(trimmedUrl);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          setError('Reference link must begin with https:// or http://.');
+          return;
+        }
+        if (parsed.username || parsed.password) {
+          setError('Reference link must not contain embedded credentials.');
+          return;
+        }
+      } catch {
+        setError('Please enter a valid https:// or http:// reference link.');
+        return;
+      }
+    }
+    if (trimmedNotes.length < 10 || trimmedNotes.length > 4000) {
+      setError('Project brief must be between 10 and 4,000 characters.');
+      return;
+    }
+
     setError('');
-    setSubmittedRecord({
-      track,
-      name: name.trim(),
-      institution: institution.trim(),
-      referenceId: `HYD-RES-${String(Math.floor(1000 + Math.random() * 9000))}`,
-    });
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          track,
+          name: trimmedName,
+          institution: trimmedInstitution,
+          email: trimmedEmail,
+          discipline,
+          doiOrUrl: trimmedUrl,
+          notes: trimmedNotes,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => null)) as
+        | { ok?: boolean; referenceId?: string; track?: CollaborationTrack; name?: string; institution?: string; error?: string }
+        | null;
+
+      if (!response.ok || !payload?.ok || !payload.referenceId) {
+        setError(payload?.error || 'Unable to submit your inquiry right now. Please try again.');
+        return;
+      }
+
+      setSubmittedRecord({
+        track: payload.track ?? track,
+        name: payload.name ?? trimmedName,
+        institution: payload.institution ?? trimmedInstitution,
+        referenceId: payload.referenceId,
+      });
+    } catch {
+      setError('Network error while submitting your inquiry. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleResetForm = () => {
@@ -196,6 +265,7 @@ export function CollaborationDrawer({
                     <input
                       id="collab-name"
                       type="text"
+                      maxLength={120}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Dr. Elena Vance"
@@ -212,6 +282,7 @@ export function CollaborationDrawer({
                     <input
                       id="collab-email"
                       type="email"
+                      maxLength={254}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="researcher@university.edu"
@@ -231,6 +302,7 @@ export function CollaborationDrawer({
                     <input
                       id="collab-org"
                       type="text"
+                      maxLength={160}
                       value={institution}
                       onChange={(e) => setInstitution(e.target.value)}
                       placeholder="Department of Biosystems Engineering"
@@ -271,6 +343,7 @@ export function CollaborationDrawer({
                   <input
                     id="collab-doi"
                     type="url"
+                    maxLength={500}
                     value={doiOrUrl}
                     onChange={(e) => setDoiOrUrl(e.target.value)}
                     placeholder="https://doi.org/10.xxxx/..."
@@ -290,6 +363,7 @@ export function CollaborationDrawer({
                   <textarea
                     id="collab-notes"
                     rows={4}
+                    maxLength={4000}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Describe study conditions, species/configuration focus, or collaborative trial parameters..."
@@ -307,15 +381,17 @@ export function CollaborationDrawer({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="squircle-btn border border-[var(--ink)]/15 px-4 py-2.5 text-xs font-medium text-[var(--green-900)] hover:text-[var(--ink)] cursor-pointer"
+                    disabled={isSubmitting}
+                    className="squircle-btn border border-[var(--ink)]/15 px-4 py-2.5 text-xs font-medium text-[var(--green-900)] hover:text-[var(--ink)] disabled:opacity-50 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="squircle-btn bg-[var(--green-900)] text-[var(--cream)] border border-[var(--accent-gold)] hover:bg-[var(--green-600)] px-5 py-2.5 text-xs font-semibold transition-colors cursor-pointer"
+                    disabled={isSubmitting}
+                    className="squircle-btn bg-[var(--green-900)] text-[var(--cream)] border border-[var(--accent-gold)] hover:bg-[var(--green-600)] disabled:opacity-60 px-5 py-2.5 text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    Submit inquiry
+                    {isSubmitting ? 'Submitting...' : 'Submit inquiry'}
                   </button>
                 </div>
               </form>
